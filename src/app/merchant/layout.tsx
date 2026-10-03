@@ -89,7 +89,7 @@ export default function MerchantLayout({
 
   const menuItems = [
     { label: "LENZGLOW Cleaner", href: "/merchant#lenzglow", icon: Sparkles },
-    { label: "Bulk Orders", href: "/merchant#bulk", icon: Package },
+    { label: "Bulk Orders", href: "/merchant/bulk-orders", icon: Package },
     { label: "Quotations", href: "/merchant#quotes", icon: FileText },
     { label: "Products & Categories", href: "/merchant#catalog", icon: Layers },
     { label: "Order History", href: "/merchant#orders", icon: ShoppingBag },

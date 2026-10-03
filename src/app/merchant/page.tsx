@@ -77,10 +77,17 @@ export default function MerchantHomePage() {
               Select product variants and place bulk orders with real-time GST calculation and Razorpay payment.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-slate-100">
-            <span className="text-xs font-semibold text-slate-400 bg-slate-50 px-2.5 py-1 rounded border">
-              Ordering opens in M3
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
+              MOQ Enabled
             </span>
+            <a
+              href="/merchant/bulk-orders"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#0B2A5B] hover:text-[#F26A21]"
+            >
+              <span>Bulk Order Cart</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
 

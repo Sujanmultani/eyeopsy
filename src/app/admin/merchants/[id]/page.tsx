@@ -45,6 +45,7 @@ interface MerchantDetail {
     };
     status: string;
     reviewNote?: string;
+    completedOrderCount?: number;
     createdAt: string;
   };
   user: {
@@ -276,6 +277,15 @@ export default function AdminMerchantDetailPage({
               <span className="text-slate-400 font-semibold uppercase block">PAN</span>
               <span className="text-slate-800 font-mono font-bold">
                 {merchant.pan || "Not provided"}
+              </span>
+            </div>
+            <div>
+              <span className="text-slate-400 font-semibold uppercase block">Completed Orders</span>
+              <span className="text-slate-900 font-bold font-mono">
+                {merchant.completedOrderCount ?? 0}{" "}
+                <span className="text-slate-500 font-normal">
+                  ({(merchant.completedOrderCount ?? 0) === 0 ? "First-Order Buyer" : "Repeat Buyer"})
+                </span>
               </span>
             </div>
             <div>

@@ -11,6 +11,7 @@ import {
   Loader2,
   Menu,
   X,
+  SlidersHorizontal,
 } from "lucide-react";
 
 interface AdminUser {
@@ -71,6 +72,7 @@ export default function AdminLayout({
   const navLinks = [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { label: "Merchants", href: "/admin/merchants", icon: Users },
+    { label: "Settings & MOQ", href: "/admin/settings", icon: SlidersHorizontal },
   ];
 
   return (

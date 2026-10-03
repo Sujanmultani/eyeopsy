@@ -40,6 +40,7 @@ export interface IMerchant extends Document {
   reviewedBy?: mongoose.Types.ObjectId;
   reviewedAt?: Date;
   trialUsed: boolean;
+  completedOrderCount: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -139,6 +140,12 @@ const MerchantSchema = new Schema<IMerchant>(
     trialUsed: {
       type: Boolean,
       default: false,
+    },
+    completedOrderCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+      required: true,
     },
   },
   {
