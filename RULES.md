@@ -15,6 +15,7 @@ MongoDB Atlas + Mongoose, Zod, Razorpay, Nodemailer/Resend, Cloudinary (private)
 8. KYC documents kabhi public URL pe nahi. Sirf signed/authorized access.
 9. Secrets sirf .env. Client bundle me secret nahi.
 10. Pricing/MOQ/trial frontend se kabhi trust nahi hota.
+11. UI design hamesha Stitch (`StitchMCP`) tools ke through design / iterate karein.
 
 ## Style
 - Folder: src/app (routes), src/components, src/server/{models,services,validators,lib}, src/lib
