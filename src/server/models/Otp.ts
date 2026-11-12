@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-export type OtpPurpose = "login" | "signup_email";
+export type OtpPurpose = "login" | "signup_email" | "password_reset";
 
 export interface IOtp extends Document {
   userId?: mongoose.Types.ObjectId;
@@ -9,6 +9,11 @@ export interface IOtp extends Document {
   codeHash: string;
   expiresAt: Date;
   attempts: number;
+  verifiedAt?: Date;
+  challengeId?: string;
+  ipHash?: string;
+  resendCount?: number;
+  lastResentAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,7 +34,7 @@ const OtpSchema = new Schema<IOtp>(
     },
     purpose: {
       type: String,
-      enum: ["login", "signup_email"],
+      enum: ["login", "signup_email", "password_reset"],
       required: true,
       index: true,
     },
@@ -40,11 +45,32 @@ const OtpSchema = new Schema<IOtp>(
     expiresAt: {
       type: Date,
       required: true,
-      index: { expires: "15m" }, // MongoDB TTL auto-cleanup after 15 min
+      index: { expires: "30m" }, // MongoDB TTL auto-cleanup after 30 min
     },
     attempts: {
       type: Number,
       default: 0,
+    },
+    verifiedAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
+    challengeId: {
+      type: String,
+      index: true,
+      sparse: true,
+    },
+    ipHash: {
+      type: String,
+    },
+    resendCount: {
+      type: Number,
+      default: 0,
+    },
+    lastResentAt: {
+      type: Date,
+      default: Date.now,
     },
   },
   {

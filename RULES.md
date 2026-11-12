@@ -16,9 +16,10 @@ MongoDB Atlas + Mongoose, Zod, Razorpay, Nodemailer/Resend, Cloudinary (private)
 9. Secrets sirf .env. Client bundle me secret nahi.
 10. Pricing/MOQ/trial frontend se kabhi trust nahi hota.
 11. UI design hamesha Stitch (`StitchMCP`) tools ke through design / iterate karein.
+12. UI work must follow DESIGN.md.
 
 ## Style
 - Folder: src/app (routes), src/components, src/server/{models,services,validators,lib}, src/lib
-- UI: professional minimal, EYEOPSY navy (#0B2A5B) + orange (#F26A21), subtle motion, prefers-reduced-motion respect.
+- UI: professional minimal, EYEOPSY navy (#002050) + orange (#F26A21), subtle motion, prefers-reduced-motion respect.
 - Portal labels: "Merchant Portal", "Admin Portal" (Dashboard word nahi).
 - Har module ke saath basic tests (Vitest).

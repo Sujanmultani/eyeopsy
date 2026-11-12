@@ -2,18 +2,18 @@
 
 import { useEffect, useState, useCallback, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
-  Filter,
   Eye,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
-  Building2,
-  Calendar,
   Loader2,
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatusChip } from "@/components/ui/StatusChip";
 
 interface MerchantItem {
   id: string;
@@ -36,7 +36,6 @@ interface PaginationData {
 }
 
 function AdminMerchantsListContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [merchants, setMerchants] = useState<MerchantItem[]>([]);
@@ -75,8 +74,36 @@ function AdminMerchantsListContent() {
   }, [statusFilter, search, page]);
 
   useEffect(() => {
-    fetchMerchants();
-  }, [fetchMerchants]);
+    let active = true;
+    async function load() {
+      try {
+        const q = new URLSearchParams();
+        if (statusFilter && statusFilter !== "all") q.set("status", statusFilter);
+        if (search.trim()) q.set("search", search.trim());
+        q.set("page", page.toString());
+        q.set("limit", "10");
+
+        const res = await fetch(`/api/admin/merchants?${q.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (active) {
+            setMerchants(data.merchants || []);
+            setPagination(data.pagination || { total: 0, page: 1, limit: 10, totalPages: 1 });
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load merchants", err);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [statusFilter, search, page]);
 
   function handleFilterChange(newStatus: string) {
     setStatusFilter(newStatus);
@@ -89,63 +116,40 @@ function AdminMerchantsListContent() {
     fetchMerchants();
   }
 
-  const statusBadge = (status: string) => {
-    const config: Record<string, { label: string; className: string }> = {
-      submitted: { label: "Submitted", className: "bg-amber-100 text-amber-800 border-amber-200" },
-      under_review: { label: "Under Review", className: "bg-blue-100 text-blue-800 border-blue-200" },
-      approved: { label: "Approved", className: "bg-emerald-100 text-emerald-800 border-emerald-200" },
-      rejected: { label: "Rejected", className: "bg-red-100 text-red-800 border-red-200" },
-      needs_info: { label: "Needs Info", className: "bg-orange-100 text-orange-800 border-orange-200" },
-      suspended: { label: "Suspended", className: "bg-slate-200 text-slate-800 border-slate-300" },
-    };
-    const c = config[status] || { label: status, className: "bg-slate-100 text-slate-700 border-slate-200" };
-    return (
-      <span className={`inline-flex px-2 py-0.5 text-[11px] font-semibold rounded-full border ${c.className}`}>
-        {c.label}
-      </span>
-    );
-  };
-
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-8 max-w-6xl mx-auto font-sans pb-16 animate-in fade-in duration-300">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#0B2A5B]">
-            Merchant Accounts
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Review onboarding applications, verify documentation, and issue merchant codes.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="ONBOARDING DIRECTORY"
+        title="Merchant Accounts"
+        titleAccent="& Compliance"
+        subtitle="Review onboarding applications, verify documentation, and issue merchant authorization codes."
+      />
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <Card className="p-4 border-[#E4E8EF] space-y-3">
         {/* Search Input */}
         <form onSubmit={handleSearchSubmit} className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7A90]" />
             <input
               type="text"
               placeholder="Search by store name, email, GSTIN, Application ID, or Merchant Code..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#0B2A5B] focus:bg-white"
+              className="w-full pl-10 pr-4 py-2 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs sm:text-sm text-[#002050] placeholder-[#6B7A90] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F26A21]"
             />
           </div>
-          <button
-            type="submit"
-            className="px-4 py-2 bg-[#0B2A5B] hover:bg-[#071C3D] text-white text-xs font-semibold rounded-xl transition-colors"
-          >
+          <Button type="submit" variant="primary" size="sm">
             Search
-          </button>
+          </Button>
         </form>
 
         {/* Status Tabs */}
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 text-xs font-medium">
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E4E8EF] text-xs font-semibold">
           {[
             { id: "all", label: "All Statuses" },
+            { id: "submitted,under_review", label: "Pending Review" },
             { id: "submitted", label: "Submitted" },
             { id: "under_review", label: "Under Review" },
             { id: "needs_info", label: "Needs Info" },
@@ -154,33 +158,34 @@ function AdminMerchantsListContent() {
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => handleFilterChange(tab.id)}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${
+              className={`px-3 py-1.5 rounded-full transition-colors ${
                 statusFilter === tab.id
-                  ? "bg-[#0B2A5B] text-white font-semibold"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#002050] text-white shadow-xs"
+                  : "bg-white text-[#44546C] border border-[#E4E8EF] hover:bg-[#F5F8FC]"
               }`}
             >
               {tab.label}
             </button>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* Table Container */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <Card className="overflow-hidden border-[#E4E8EF]">
         {loading ? (
           <div className="p-12 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-[#0B2A5B]" />
+            <Loader2 className="w-8 h-8 animate-spin text-[#F26A21]" />
           </div>
         ) : merchants.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-500">
+          <div className="p-12 text-center text-xs text-[#6B7A90]">
             No merchants found matching the selected filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
+              <thead className="bg-[#F5F8FC] border-b border-[#E4E8EF] text-[#2C4868] font-bold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3.5 px-4">Business / Store</th>
                   <th className="py-3.5 px-4">Application ID</th>
@@ -191,27 +196,27 @@ function AdminMerchantsListContent() {
                   <th className="py-3.5 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-[#E4E8EF] bg-white text-[#44546C]">
                 {merchants.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-50/70 transition-colors">
+                  <tr key={m.id} className="hover:bg-[#F5F8FC]/60 transition-colors">
                     <td className="py-3.5 px-4">
-                      <div className="font-bold text-slate-900">{m.businessName}</div>
-                      <div className="text-[11px] text-slate-400">{m.businessType}</div>
+                      <div className="font-bold text-[#002050]">{m.businessName}</div>
+                      <div className="text-[11px] text-[#6B7A90]">{m.businessType}</div>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-semibold text-slate-700">
+                    <td className="py-3.5 px-4 font-mono font-semibold text-[#002050]">
                       {m.applicationId}
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-emerald-700 font-bold">
+                    <td className="py-3.5 px-4 font-mono text-[#1E8E5A] font-bold">
                       {m.merchantCode || "—"}
                     </td>
                     <td className="py-3.5 px-4">
                       <div>{m.businessEmail}</div>
-                      <div className="text-slate-400 font-mono text-[11px]">{m.mobile}</div>
+                      <div className="text-[#6B7A90] font-mono text-[11px]">{m.mobile}</div>
                     </td>
                     <td className="py-3.5 px-4">
-                      {statusBadge(m.status)}
+                      <StatusChip status={m.status} />
                     </td>
-                    <td className="py-3.5 px-4 text-slate-400">
+                    <td className="py-3.5 px-4 text-[#6B7A90]">
                       {new Date(m.createdAt).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
@@ -219,12 +224,11 @@ function AdminMerchantsListContent() {
                       })}
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <Link
-                        href={`/admin/merchants/${m.id}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 text-[#0B2A5B] hover:bg-blue-100 border border-blue-200 font-semibold transition-colors"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Review</span>
+                      <Link href={`/admin/merchants/${m.id}`}>
+                        <Button variant="secondary" size="sm">
+                          <Eye className="w-3.5 h-3.5 mr-1 text-[#F26A21]" />
+                          Review
+                        </Button>
                       </Link>
                     </td>
                   </tr>
@@ -236,29 +240,31 @@ function AdminMerchantsListContent() {
 
         {/* Pagination Bar */}
         {pagination.totalPages > 1 && (
-          <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div className="p-4 border-t border-[#E4E8EF] flex items-center justify-between text-xs text-[#6B7A90] bg-[#F5F8FC]">
             <div>
               Showing page <strong>{pagination.page}</strong> of <strong>{pagination.totalPages}</strong> ({pagination.total} total)
             </div>
             <div className="flex gap-2">
               <button
+                type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => setPage(pagination.page - 1)}
-                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"
+                className="p-1.5 rounded-lg border border-[#E4E8EF] bg-white hover:bg-[#F5F8FC] disabled:opacity-40"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => setPage(pagination.page + 1)}
-                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"
+                className="p-1.5 rounded-lg border border-[#E4E8EF] bg-white hover:bg-[#F5F8FC] disabled:opacity-40"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
@@ -268,7 +274,7 @@ export default function AdminMerchantsListPage() {
     <Suspense
       fallback={
         <div className="p-8 flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-[#0B2A5B] border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-8 h-8 border-4 border-[#002050] border-t-[#F26A21] rounded-full animate-spin"></div>
         </div>
       }
     >

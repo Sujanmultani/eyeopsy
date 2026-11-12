@@ -2,19 +2,47 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "@/server/lib/auth";
 import { connectToDatabase } from "@/server/lib/db";
 import { Merchant } from "@/server/models/Merchant";
-import { validateOrderQuantity, MinQuantityError } from "@/server/services/orderRules";
-import { z } from "zod";
+import {
+  createQuotationRequest,
+  reorderFromPreviousOrder,
+  listQuotations,
+} from "@/server/services/quotations";
+import { checkRateLimit, createRateLimitResponse } from "@/server/lib/rate-limit";
 
-const quotationSchema = z.object({
-  lines: z.array(
-    z.object({
-      productId: z.string().optional(),
-      name: z.string().optional(),
-      quantity: z.number().int().min(1),
-    })
-  ).min(1, "Quotation request must contain items"),
-  remarks: z.string().optional(),
-});
+export async function GET(req: NextRequest) {
+  try {
+    const session = await getServerSession();
+    if (!session || session.role !== "merchant") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    await connectToDatabase();
+    const merchant = await Merchant.findOne({ userId: session.userId });
+    if (!merchant) {
+      return NextResponse.json({ error: "Merchant profile not found" }, { status: 404 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const status = searchParams.get("status") || undefined;
+    const page = parseInt(searchParams.get("page") || "1", 10);
+    const limit = parseInt(searchParams.get("limit") || "20", 10);
+
+    const result = await listQuotations({
+      merchantId: merchant._id.toString(),
+      status,
+      page,
+      limit,
+    });
+
+    return NextResponse.json(result);
+  } catch (error: unknown) {
+    const err = error as Error;
+    return NextResponse.json(
+      { error: err.message || "Failed to list quotations" },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,51 +51,52 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const validated = quotationSchema.safeParse(body);
-    if (!validated.success) {
-      return NextResponse.json(
-        { error: validated.error.issues[0]?.message || "Invalid quotation request" },
-        { status: 400 }
-      );
+    // Rate limit quotation submissions: 10 per minute per merchant
+    const rateLimitRes = await checkRateLimit(`quote_create:${session.userId}`, 10, 60);
+    if (!rateLimitRes.success) {
+      return createRateLimitResponse(rateLimitRes.reset);
     }
 
     await connectToDatabase();
     const merchant = await Merchant.findOne({ userId: session.userId });
     if (!merchant) {
-      return NextResponse.json({ error: "Merchant not found" }, { status: 404 });
+      return NextResponse.json({ error: "Merchant profile not found" }, { status: 404 });
     }
 
-    // MANDATORY MOQ VALIDATION: Quotations also adhere to minimum order quantity rules
-    await validateOrderQuantity(merchant._id, validated.data.lines);
+    const body = await req.json();
+    const { lines, orderId, remarks } = body;
 
-    const quotationId = `EOP-QTN-${Date.now()}`;
-    return NextResponse.json({
-      success: true,
-      message: "Quotation requested successfully",
-      quotationId,
-      status: "pending_review",
-    });
-  } catch (error: unknown) {
-    if (error instanceof MinQuantityError || (error as { code?: string })?.code === "MIN_QTY_NOT_MET") {
-      const err = error as MinQuantityError;
+    // Check if reordering from previous order
+    if (orderId) {
+      const quotation = await reorderFromPreviousOrder({
+        merchantId: merchant._id.toString(),
+        orderId,
+        remarks,
+      });
+      return NextResponse.json({ success: true, quotation }, { status: 201 });
+    }
+
+    // Direct line items
+    if (!lines || !Array.isArray(lines) || lines.length === 0) {
       return NextResponse.json(
-        {
-          error: err.message,
-          code: "MIN_QTY_NOT_MET",
-          required: err.required,
-          current: err.current,
-          scope: err.scope,
-          productId: err.productId,
-        },
-        { status: 422 }
+        { error: "Lines array or previous orderId is required" },
+        { status: 400 }
       );
     }
 
+    const quotation = await createQuotationRequest({
+      merchantId: merchant._id.toString(),
+      lines,
+      remarks,
+    });
+
+    return NextResponse.json({ success: true, quotation }, { status: 201 });
+  } catch (error: unknown) {
     const err = error as Error;
+    const isValidationError = err.message.includes("MIN_QTY_NOT_MET") || err.message.includes("not found");
     return NextResponse.json(
       { error: err.message || "Failed to create quotation request" },
-      { status: 500 }
+      { status: isValidationError ? 422 : 500 }
     );
   }
 }

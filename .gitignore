@@ -24,5 +24,12 @@ yarn-error.log*
 # Vercel and build tools
 .vercel
 *.tsbuildinfo
+tsbuildinfo
 coverage/
 .secure-storage/
+
+# Agent and internal tooling
+.agent/
+.agents/
+.gsd/
+.gemini/

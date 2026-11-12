@@ -1,69 +1,84 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { formatPaiseToINR } from "@/lib/format";
 import {
   Package,
   ShoppingCart,
-  AlertTriangle,
   CheckCircle2,
   AlertCircle,
-  Plus,
-  Minus,
   Trash2,
-  ArrowRight,
-  ShieldCheck,
   Loader2,
-  RefreshCw,
-  Zap,
+  Tag,
+  FileText,
+  CreditCard,
+  TrendingUp,
+  Boxes,
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { StatCard } from "@/components/ui/StatCard";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { QuantityStepper } from "@/components/ui/QuantityStepper";
+import { OrderMinProgress } from "@/components/ui/OrderMinProgress";
+
+interface CalculatedLine {
+  productId: string;
+  variantSku: string;
+  name: string;
+  sku: string;
+  hsn: string;
+  qty: number;
+  unitPricePaise: number;
+  gstRatePercent: number;
+  lineSubtotalPaise: number;
+  lineGstPaise: number;
+  lineTotalPaise: number;
+}
+
+interface AppliedOffer {
+  offerId: string;
+  title: string;
+  discountPaise: number;
+}
+
+interface CalculatedSummary {
+  lines: CalculatedLine[];
+  subtotalPaise: number;
+  discountPaise: number;
+  gstPaise: number;
+  shippingPaise: number;
+  grandTotalPaise: number;
+  gstBreakup: {
+    isInterState: boolean;
+    cgstPaise: number;
+    sgstPaise: number;
+    igstPaise: number;
+  };
+  appliedOffers: AppliedOffer[];
+  eligibleOfferBands?: Array<{
+    minPaise: number;
+    maxPaise: number | null;
+    offerTitle?: string;
+  }>;
+}
 
 interface OrderRules {
   requiredMinQty: number;
   isFirstOrder: boolean;
   minQtyScope: "cart_total" | "per_product";
-  currentCartQty: number;
+  trialEnabled: boolean;
+  trialQty: number;
+  isTrialEligible: boolean;
 }
-
-interface CartItem {
-  id: string;
-  name: string;
-  category: string;
-  variant: string;
-  unitPricePaise: number;
-  quantity: number;
-}
-
-const DEFAULT_SAMPLE_PRODUCTS: CartItem[] = [
-  {
-    id: "prod-lens-sv-156",
-    name: "Single Vision 1.56 Anti-Reflective Lens",
-    category: "Lenses",
-    variant: "Clear / Green EMI Coating",
-    unitPricePaise: 35000, // Rs 350.00
-    quantity: 50,
-  },
-  {
-    id: "prod-lens-blue-161",
-    name: "Blue-Cut Hydrophobic 1.61 Hi-Index Lens",
-    category: "Lenses",
-    variant: "UV420 Blue Block",
-    unitPricePaise: 75000, // Rs 750.00
-    quantity: 0,
-  },
-  {
-    id: "prod-cloth-microfiber",
-    name: "LENZGLOW Microfiber Optical Wipes (Pack of 50)",
-    category: "Accessories",
-    variant: "Lint-free 220 GSM",
-    unitPricePaise: 4500, // Rs 45.00
-    quantity: 0,
-  },
-];
 
 export default function BulkOrderCartPage() {
+  const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
   const [rules, setRules] = useState<OrderRules | null>(null);
-  const [loadingRules, setLoadingRules] = useState(true);
-  const [items, setItems] = useState<CartItem[]>(DEFAULT_SAMPLE_PRODUCTS);
+  const [cartLines, setCartLines] = useState<Array<{ productId: string; variantSku: string; qty: number }>>([]);
+  const [calculated, setCalculated] = useState<CalculatedSummary | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<{
@@ -74,98 +89,141 @@ export default function BulkOrderCartPage() {
   } | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<{
     orderId: string;
+    orderNo: string;
     message: string;
   } | null>(null);
+  const [requestingQuote, setRequestingQuote] = useState(false);
+  const [quotationSuccess, setQuotationSuccess] = useState<{
+    quotationId: string;
+    quotationNo: string;
+  } | null>(null);
 
-  // Fetch server order rules
-  async function fetchRules() {
-    setLoadingRules(true);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const [rulesRes, cartRes] = await Promise.all([
+          fetch("/api/merchant/order-rules"),
+          fetch("/api/merchant/cart"),
+        ]);
+
+        if (rulesRes.ok) {
+          const rulesData = await rulesRes.json();
+          if (active) {
+            setRules(rulesData);
+          }
+        }
+
+        if (cartRes.ok) {
+          const cartData = await cartRes.json();
+          if (active) {
+            setCartLines(cartData.cart?.lines || []);
+            setCalculated(cartData.calculated || null);
+          }
+        }
+      } catch (err) {
+        console.error("Cart fetch error:", err);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function loadCartAndRules() {
     try {
-      const res = await fetch("/api/merchant/order-rules");
-      if (!res.ok) throw new Error("Failed to load order rules");
-      const data: OrderRules = await res.json();
-      setRules(data);
+      setLoading(true);
+      const [rulesRes, cartRes] = await Promise.all([
+        fetch("/api/merchant/order-rules"),
+        fetch("/api/merchant/cart"),
+      ]);
 
-      // Default the primary item's quantity to requiredMinQty
-      setItems((prev) =>
-        prev.map((item, idx) =>
-          idx === 0 ? { ...item, quantity: data.requiredMinQty } : item
-        )
-      );
-    } catch {
-      // Fallback defaults
-      setRules({
-        requiredMinQty: 50,
-        isFirstOrder: true,
-        minQtyScope: "cart_total",
-        currentCartQty: 0,
-      });
+      if (rulesRes.ok) {
+        const rulesData = await rulesRes.json();
+        setRules(rulesData);
+      }
+
+      if (cartRes.ok) {
+        const cartData = await cartRes.json();
+        setCartLines(cartData.cart?.lines || []);
+        setCalculated(cartData.calculated || null);
+      }
+    } catch (err) {
+      console.error("Cart fetch error:", err);
     } finally {
-      setLoadingRules(false);
+      setLoading(false);
     }
   }
 
-  useEffect(() => {
-    fetchRules();
-  }, []);
+  async function syncCart(newLines: Array<{ productId: string; variantSku: string; qty: number }>) {
+    setUpdating(true);
+    setServerError(null);
+    try {
+      const res = await fetch("/api/merchant/cart", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines: newLines }),
+      });
 
-  // Compute live cart totals
-  const totalQuantity = items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+      if (res.ok) {
+        const data = await res.json();
+        setCartLines(data.cart?.lines || []);
+        setCalculated(data.calculated || null);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  function handleDirectQuantity(productId: string, variantSku: string, val: number) {
+    const updated = cartLines
+      .map((l) => {
+        if (l.productId === productId && l.variantSku === variantSku) {
+          return { ...l, qty: Math.max(0, val) };
+        }
+        return l;
+      })
+      .filter((l) => l.qty > 0);
+
+    setCartLines(updated);
+    syncCart(updated);
+  }
+
+  function handleRemoveLine(productId: string, variantSku: string) {
+    const updated = cartLines.filter(
+      (l) => !(l.productId === productId && l.variantSku === variantSku)
+    );
+    setCartLines(updated);
+    syncCart(updated);
+  }
+
+  const totalQuantity = cartLines.reduce((sum, l) => sum + (l.qty || 0), 0);
   const requiredMin = rules?.requiredMinQty ?? 50;
   const isFirstOrder = rules?.isFirstOrder ?? true;
-  const scope = rules?.minQtyScope ?? "cart_total";
+  const isTrialEligible = Boolean(rules?.isTrialEligible && totalQuantity <= (rules?.trialQty || 10));
 
-  // Check if minimum criteria is met
-  const isScopePerProduct = scope === "per_product";
-  const meetsMinCriteria = isScopePerProduct
-    ? items.filter((i) => i.quantity > 0).length > 0 &&
-      items.filter((i) => i.quantity > 0).every((i) => i.quantity >= requiredMin)
-    : totalQuantity >= requiredMin;
+  const meetsMinCriteria = totalQuantity >= requiredMin || isTrialEligible;
 
-  const progressPercent = Math.min(100, Math.round((totalQuantity / requiredMin) * 100));
-
-  function updateQuantity(id: string, delta: number) {
-    setServerError(null);
-    setOrderSuccess(null);
-    setItems((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const next = Math.max(0, item.quantity + delta);
-          return { ...item, quantity: next };
-        }
-        return item;
-      })
-    );
-  }
-
-  function setDirectQuantity(id: string, val: number) {
-    setServerError(null);
-    setOrderSuccess(null);
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity: Math.max(0, val) } : item))
-    );
-  }
-
-  // Handle Order Submit
   async function handleProceedToOrder() {
     setServerError(null);
     setOrderSuccess(null);
     setSubmitting(true);
 
-    const activeLines = items
-      .filter((i) => i.quantity > 0)
-      .map((i) => ({
-        productId: i.id,
-        name: i.name,
-        quantity: i.quantity,
-        unitPricePaise: i.unitPricePaise,
-      }));
-
     try {
       const res = await fetch("/api/merchant/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines: activeLines }),
+        body: JSON.stringify({
+          lines: cartLines,
+          isTrial: isTrialEligible && totalQuantity <= (rules?.trialQty || 10),
+        }),
       });
 
       const data = await res.json();
@@ -181,9 +239,13 @@ export default function BulkOrderCartPage() {
       }
 
       setOrderSuccess({
-        orderId: data.orderId,
-        message: data.message,
+        orderId: data.order._id,
+        orderNo: data.order.orderNo,
+        message: data.message || "Order placed successfully! Stock reserved.",
       });
+
+      setCartLines([]);
+      setCalculated(null);
     } catch (err: unknown) {
       const e = err as Error;
       setServerError({ message: e.message || "Failed to submit order" });
@@ -192,272 +254,439 @@ export default function BulkOrderCartPage() {
     }
   }
 
-  // Security Demonstration: Simulate tampered API call with qty=1
-  async function handleSimulateTamperedCall() {
+  async function handleRequestQuotation() {
     setServerError(null);
-    setOrderSuccess(null);
-    setSubmitting(true);
+    setQuotationSuccess(null);
+    setRequestingQuote(true);
 
     try {
-      // Intentionally bypassed frontend check sending qty=1
-      const res = await fetch("/api/merchant/orders", {
+      const res = await fetch("/api/merchant/quotations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          lines: [{ productId: "tampered-item", name: "Tampered Lens", quantity: 1 }],
+          lines: cartLines,
+          remarks: "Quotation requested from Bulk Order cart",
         }),
       });
 
       const data = await res.json();
+
       if (!res.ok) {
-        setServerError({
-          message: `[Security Test 422]: ${data.error}`,
-          code: data.code,
-          required: data.required,
-          current: data.current,
-        });
-      } else {
-        alert("Unexpected success");
+        setServerError({ message: data.error || "Failed to request quotation" });
+        return;
       }
-    } catch (err: unknown) {
-      const e = err as Error;
-      setServerError({ message: e.message });
+
+      setQuotationSuccess({
+        quotationId: data.quotation._id,
+        quotationNo: data.quotation.quotationNo,
+      });
+    } catch {
+      setServerError({ message: "Network error requesting quotation" });
     } finally {
-      setSubmitting(false);
+      setRequestingQuote(false);
     }
   }
 
-  if (loadingRules) {
+  if (loading) {
     return (
-      <div className="p-12 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#0B2A5B]" />
+      <div className="space-y-6 animate-pulse max-w-6xl mx-auto">
+        <div className="h-8 bg-[#F5F8FC] rounded w-1/3" />
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 bg-[#F5F8FC] rounded-2xl" />
+          ))}
+        </div>
+        <div className="h-64 bg-[#F5F8FC] rounded-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-[#0B2A5B] flex items-center gap-2">
-            <Package className="w-5 h-5 text-[#F26A21]" />
-            Wholesale Bulk Orders Cart
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            B2B Optical purchasing with mandatory quantity minimums.
-          </p>
-        </div>
+    <div className="space-y-8 max-w-6xl mx-auto animate-in fade-in duration-300">
+      {/* Page Header */}
+      <PageHeader
+        eyebrow="B2B WHOLESALE PROCUREMENT"
+        title="Bulk Order Cart"
+        titleAccent="Batch Allocation"
+        subtitle="Server-calculated tiered pricing, GST split, and atomic inventory reservation."
+        action={
+          <Link href="/merchant/products">
+            <Button variant="outline" size="sm">
+              + Add More Products
+            </Button>
+          </Link>
+        }
+      />
 
-        {/* Test simulation button */}
-        <button
-          onClick={handleSimulateTamperedCall}
-          disabled={submitting}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] font-semibold text-amber-900 transition-colors"
-          title="Sends quantity=1 to server API to verify 422 HTTP rejection"
-        >
-          <Zap className="w-3.5 h-3.5 text-amber-600" />
-          <span>Test Tampered API (Qty = 1)</span>
-        </button>
+      {/* StatCards (items, total qty, estimated subtotal, grand total) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          icon={Boxes}
+          label="Line Items"
+          value={cartLines.length}
+          trend={{ label: `${cartLines.length} products selected`, positive: true }}
+        />
+        <StatCard
+          icon={Package}
+          label="Total Order Units"
+          value={`${totalQuantity} Units`}
+          trend={{
+            label: meetsMinCriteria ? "MOQ criteria fulfilled" : `${requiredMin - totalQuantity} units needed`,
+            positive: meetsMinCriteria,
+          }}
+        />
+        <StatCard
+          icon={TrendingUp}
+          label="Estimated Subtotal"
+          value={formatPaiseToINR(calculated?.subtotalPaise ?? 0)}
+          trend={{ label: "Excl. GST & discounts", positive: true }}
+        />
+        <StatCard
+          icon={CreditCard}
+          label="Grand Total"
+          value={formatPaiseToINR(calculated?.grandTotalPaise ?? 0)}
+          trend={{ label: "Tax-inclusive estimate", positive: true }}
+        />
       </div>
 
-      {/* Progress Banner */}
-      <div
-        className={`rounded-2xl p-5 border transition-all ${
-          meetsMinCriteria
-            ? "bg-emerald-50/80 border-emerald-200 text-emerald-950"
-            : "bg-orange-50/80 border-orange-200 text-orange-950"
-        }`}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/70 border border-current">
-                {isFirstOrder ? "Pehla order: minimum 50 units" : "Repeat order: minimum 100 units"}
-              </span>
-              <span className="text-xs font-medium opacity-80">
-                Scope: {scope === "per_product" ? "Per Product Line" : "Cart Total Aggregate"}
-              </span>
-            </div>
-            <p className="text-sm font-semibold">
-              {meetsMinCriteria ? (
-                <span className="text-emerald-800 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Wholesale minimum quantity criteria satisfied! Ready to proceed.
-                </span>
-              ) : (
-                <span className="text-orange-900 flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-[#F26A21]" />
-                  Add {Math.max(0, requiredMin - totalQuantity)} more units to meet the minimum required for this order.
-                </span>
-              )}
-            </p>
-          </div>
-
-          <div className="text-right sm:min-w-[140px]">
-            <div className="text-xs text-slate-500 font-medium">Cart Total Quantity</div>
-            <div className="text-2xl font-black font-mono">
-              {totalQuantity}{" "}
-              <span className="text-xs font-normal text-slate-500">/ {requiredMin} min</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="mt-4 w-full bg-slate-200/80 rounded-full h-2.5 overflow-hidden">
-          <div
-            className={`h-full transition-all duration-300 ${
-              meetsMinCriteria ? "bg-emerald-600" : "bg-[#F26A21]"
-            }`}
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Server Error Message Alert (422) */}
-      {serverError && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-600 mt-0.5" />
-          <div className="space-y-1">
-            <span className="font-bold block text-sm">
-              Server Rejection (HTTP 422 - {serverError.code || "MIN_QTY_NOT_MET"})
-            </span>
-            <p className="text-red-800">{serverError.message}</p>
-            {serverError.required !== undefined && (
-              <p className="font-mono text-[11px] text-red-600">
-                Enforced by server: Required = {serverError.required} units | Current Cart = {serverError.current} units
+      {/* Order Success State */}
+      {orderSuccess && (
+        <Card className="p-8 bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46] space-y-4">
+          <div className="flex items-start gap-4">
+            <CheckCircle2 className="w-8 h-8 text-[#1E8E5A] flex-shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h2 className="text-xl font-black text-[#002050]">
+                {orderSuccess.message}
+              </h2>
+              <p className="text-sm text-[#065F46]">
+                Order Number: <span className="font-mono font-bold">{orderSuccess.orderNo}</span>
               </p>
+              <p className="text-xs text-[#047857]">
+                Your optical stock has been reserved for 30 minutes. Complete payment to initiate packaging.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 pt-2">
+            <Link href="/merchant/orders">
+              <Button variant="primary" size="sm">
+                View in My Orders
+              </Button>
+            </Link>
+            <button
+              onClick={() => {
+                setOrderSuccess(null);
+                loadCartAndRules();
+              }}
+              className="text-xs font-bold text-[#2C4868] hover:text-[#002050] px-3 py-2"
+            >
+              Start New Order
+            </button>
+          </div>
+        </Card>
+      )}
+
+      {/* Server Error Alert (Danger Alert) */}
+      {serverError && (
+        <div className="p-5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-[#D64545] flex-shrink-0 mt-0.5" />
+          <div className="space-y-1 text-sm">
+            <div className="font-bold text-[#D64545]">Order Validation Error</div>
+            <div className="text-xs text-[#991B1B]">{serverError.message}</div>
+            {serverError.code === "MIN_QTY_NOT_MET" && (
+              <div className="text-xs font-semibold text-[#7F1D1D] mt-1">
+                Required minimum: {serverError.required} units | Current in cart: {serverError.current} units.
+              </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Order Success Screen */}
-      {orderSuccess && (
-        <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-3">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-            <h3 className="text-base font-bold">Order Initialized Successfully!</h3>
+      {/* MOQ Progress Bar Banner */}
+      <OrderMinProgress
+        currentQty={totalQuantity}
+        isFirstOrder={isFirstOrder}
+        isTrialEligible={isTrialEligible}
+      />
+
+      {/* Cart Content Table & Summary */}
+      {cartLines.length === 0 ? (
+        <Card className="p-16 text-center border-dashed border-[#E4E8EF] space-y-4">
+          <ShoppingCart className="w-16 h-16 text-[#6B7A90] mx-auto opacity-50" />
+          <div>
+            <h3 className="text-lg font-bold text-[#002050]">Your bulk cart is empty</h3>
+            <p className="text-xs text-[#6B7A90] mt-1">
+              Select LENZGLOW or optical lens batches from the catalogue to get started.
+            </p>
           </div>
-          <p className="text-xs text-emerald-800">{orderSuccess.message}</p>
-          <div className="p-3 bg-white rounded-xl border border-emerald-200 font-mono text-xs">
-            <strong>Order Reference ID:</strong> {orderSuccess.orderId}
+          <div className="flex justify-center gap-3 pt-2">
+            <Link href="/merchant/lenzglow">
+              <Button variant="primary" size="sm">
+                View LENZGLOW Series
+              </Button>
+            </Link>
+            <Link href="/merchant/products">
+              <Button variant="secondary" size="sm">
+                Browse Full Catalogue
+              </Button>
+            </Link>
           </div>
-          <p className="text-[11px] text-emerald-700">
-            Next milestone will connect live Razorpay payment capture to advance order status.
-          </p>
-        </div>
-      )}
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          {/* Cart Table (2 Columns) */}
+          <Card className="lg:col-span-2 overflow-hidden border-[#E4E8EF]">
+            <div className="p-5 border-b border-[#E4E8EF] flex items-center justify-between bg-[#F5F8FC]">
+              <span className="font-bold text-[#002050] text-sm">
+                Cart Items ({cartLines.length})
+              </span>
+              {updating && (
+                <span className="text-xs text-[#F26A21] flex items-center gap-1.5 font-semibold">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Recalculating totals...
+                </span>
+              )}
+            </div>
 
-      {/* Cart Items Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[#0B2A5B] flex items-center gap-2">
-            <ShoppingCart className="w-4 h-4 text-[#F26A21]" />
-            Cart Line Items
-          </h3>
-          <span className="text-xs text-slate-400 font-mono">
-            {items.filter((i) => i.quantity > 0).length} active items
-          </span>
-        </div>
+            <div className="divide-y divide-[#E4E8EF]">
+              {calculated?.lines.map((line) => (
+                <div
+                  key={`${line.productId}-${line.variantSku}`}
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F5F8FC]/50 transition"
+                >
+                  <div className="space-y-1 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] font-bold bg-[#F5F8FC] text-[#002050] px-2 py-0.5 rounded border border-[#E4E8EF]">
+                        {line.sku}
+                      </span>
+                      <span className="text-[10px] text-[#6B7A90] font-mono">
+                        HSN: {line.hsn}
+                      </span>
+                      <span className="text-[10px] font-bold text-[#F26A21]">
+                        GST {line.gstRatePercent}%
+                      </span>
+                    </div>
 
-        <div className="divide-y divide-slate-100">
-          {items.map((item) => {
-            const isZero = item.quantity === 0;
-            return (
-              <div
-                key={item.id}
-                className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                  isZero ? "opacity-60 bg-slate-50/50" : ""
-                }`}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900">{item.name}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
-                      {item.category}
-                    </span>
+                    <h4 className="text-sm font-bold text-[#002050]">{line.name}</h4>
+                    <p className="text-xs text-[#6B7A90]">
+                      Variant SKU: <span className="font-mono">{line.variantSku}</span>
+                    </p>
+
+                    <div className="text-xs font-black text-[#002050] pt-1">
+                      {formatPaiseToINR(line.unitPricePaise)}
+                      <span className="text-[11px] font-normal text-[#6B7A90]"> / unit</span>
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500">{item.variant}</div>
-                  <div className="text-xs font-mono text-[#0B2A5B] font-semibold">
-                    ₹{(item.unitPricePaise / 100).toFixed(2)} / unit (excl. GST)
-                  </div>
-                </div>
 
-                {/* Quantity Controls */}
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-                    <button
-                      type="button"
-                      onClick={() => updateQuantity(item.id, -10)}
-                      className="p-2 hover:bg-slate-100 text-slate-600 active:bg-slate-200"
-                      title="Decrease by 10"
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <input
-                      type="number"
-                      min={0}
-                      value={item.quantity}
-                      onChange={(e) => setDirectQuantity(item.id, parseInt(e.target.value, 10) || 0)}
-                      className="w-20 text-center text-sm font-bold font-mono py-1.5 focus:outline-none"
+                  {/* Quantity Stepper & Subtotal */}
+                  <div className="flex items-center gap-3">
+                    <QuantityStepper
+                      value={line.qty}
+                      min={1}
+                      onChange={(newVal) =>
+                        handleDirectQuantity(line.productId, line.variantSku, newVal)
+                      }
                     />
+
+                    <div className="w-24 text-right">
+                      <div className="text-sm font-black text-[#002050]">
+                        {formatPaiseToINR(line.lineTotalPaise)}
+                      </div>
+                      <div className="text-[10px] text-[#6B7A90]">
+                        (Incl. {formatPaiseToINR(line.lineGstPaise)} GST)
+                      </div>
+                    </div>
+
                     <button
                       type="button"
-                      onClick={() => updateQuantity(item.id, 10)}
-                      className="p-2 hover:bg-slate-100 text-slate-600 active:bg-slate-200"
-                      title="Increase by 10"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {item.quantity > 0 && (
-                    <button
-                      onClick={() => setDirectQuantity(item.id, 0)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
-                      title="Remove from cart"
+                      onClick={() => handleRemoveLine(line.productId, line.variantSku)}
+                      className="p-2 text-[#6B7A90] hover:text-[#D64545] rounded-lg transition-colors"
+                      title="Remove item"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Pricing Summary (Sticky Right Card) */}
+          <div className="space-y-4 lg:sticky lg:top-24">
+            <Card className="p-6 border-[#E4E8EF] space-y-4">
+              <h3 className="text-xs font-bold text-[#2C4868] uppercase tracking-[0.2em] pb-3 border-b border-[#E4E8EF]">
+                Order Summary
+              </h3>
+
+              <div className="space-y-2.5 text-xs text-[#44546C]">
+                <div className="flex justify-between">
+                  <span>Total Order Quantity</span>
+                  <span className="font-bold text-[#002050]">{totalQuantity} Units</span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span>Subtotal (Excl. Tax)</span>
+                  <span className="font-bold text-[#002050]">
+                    {formatPaiseToINR(calculated?.subtotalPaise ?? 0)}
+                  </span>
+                </div>
+
+                {calculated && calculated.discountPaise > 0 && (
+                  <div className="flex justify-between text-[#1E8E5A] font-bold">
+                    <span>Offer Discounts</span>
+                    <span>-{formatPaiseToINR(calculated.discountPaise)}</span>
+                  </div>
+                )}
+
+                {/* Applied Offers Soft Chips */}
+                {calculated?.appliedOffers && calculated.appliedOffers.length > 0 && (
+                  <div className="py-2 border-y border-dashed border-[#E4E8EF] space-y-1.5">
+                    {calculated.appliedOffers.map((o) => (
+                      <div
+                        key={o.offerId}
+                        className="flex items-center justify-between text-[11px] text-[#1E8E5A] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#A7F3D0]"
+                      >
+                        <span className="flex items-center gap-1.5 font-bold">
+                          <Tag className="w-3 h-3" />
+                          {o.title}
+                        </span>
+                        <span className="font-bold">-{formatPaiseToINR(o.discountPaise)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* GST Breakup */}
+                <div className="space-y-1 pt-2 border-t border-[#E4E8EF]">
+                  <div className="flex justify-between">
+                    <span>
+                      Total GST ({calculated?.gstBreakup?.isInterState ? "IGST" : "CGST + SGST"})
+                    </span>
+                    <span className="font-bold text-[#002050]">
+                      {formatPaiseToINR(calculated?.gstPaise ?? 0)}
+                    </span>
+                  </div>
+
+                  {calculated?.gstBreakup?.isInterState ? (
+                    <div className="flex justify-between text-[10px] text-[#6B7A90] pl-2">
+                      <span>Inter-State IGST (100%)</span>
+                      <span>{formatPaiseToINR(calculated.gstBreakup.igstPaise)}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex justify-between text-[10px] text-[#6B7A90] pl-2">
+                        <span>Intra-State CGST (50%)</span>
+                        <span>{formatPaiseToINR(calculated?.gstBreakup?.cgstPaise ?? 0)}</span>
+                      </div>
+                      <div className="flex justify-between text-[10px] text-[#6B7A90] pl-2">
+                        <span>Intra-State SGST (50%)</span>
+                        <span>{formatPaiseToINR(calculated?.gstBreakup?.sgstPaise ?? 0)}</span>
+                      </div>
+                    </>
                   )}
                 </div>
+
+                <div className="flex justify-between">
+                  <span>Shipping & Delivery</span>
+                  <span className="text-[#1E8E5A] font-bold">Free B2B Transit</span>
+                </div>
+
+                {/* Grand Total */}
+                <div className="pt-3 border-t border-[#E4E8EF] flex justify-between items-baseline">
+                  <div>
+                    <div className="text-[10px] uppercase font-bold text-[#2C4868]">
+                      Grand Total (INR)
+                    </div>
+                    <div className="text-2xl font-black text-[#002050]">
+                      {formatPaiseToINR(calculated?.grandTotalPaise ?? 0)}
+                    </div>
+                  </div>
+                  <div className="text-[11px] font-mono text-[#6B7A90]">
+                    {calculated?.grandTotalPaise ?? 0} paise
+                  </div>
+                </div>
               </div>
-            );
-          })}
-        </div>
 
-        {/* Footer Checkout Bar */}
-        <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="text-xs text-slate-500">
-            {!meetsMinCriteria ? (
-              <span className="text-orange-700 font-medium">
-                • Minimum order quantity of <strong>{requiredMin} units</strong> must be satisfied to place order.
-              </span>
-            ) : (
-              <span className="text-emerald-700 font-medium">
-                ✓ Ready to proceed. Order meets wholesale MOQ threshold.
-              </span>
-            )}
-          </div>
+              {/* Order Actions */}
+              <div className="pt-4 space-y-2.5">
+                <Button
+                  variant="primary"
+                  onClick={handleProceedToOrder}
+                  disabled={!meetsMinCriteria || submitting || cartLines.length === 0}
+                  className="w-full"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" /> Placing Order...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 mr-2" /> Proceed to Order
+                    </>
+                  )}
+                </Button>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleProceedToOrder}
-              disabled={!meetsMinCriteria || submitting}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#0B2A5B] hover:bg-[#071C3D] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {submitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 text-[#F26A21]" />
-              )}
-              <span>Proceed to Order ({totalQuantity} Units)</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+                {/* Official Quotation Action */}
+                <Button
+                  variant="secondary"
+                  onClick={handleRequestQuotation}
+                  disabled={!meetsMinCriteria || requestingQuote || cartLines.length === 0}
+                  className="w-full"
+                >
+                  {requestingQuote ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" /> Submitting Request...
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="w-3.5 h-3.5 mr-2" /> Request Quotation
+                    </>
+                  )}
+                </Button>
+
+                {quotationSuccess && (
+                  <div className="p-3 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl text-[#065F46] text-xs space-y-1">
+                    <div className="font-bold flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#1E8E5A]" /> Quotation Requested!
+                    </div>
+                    <p className="text-[11px] text-[#047857]">
+                      Request <strong>{quotationSuccess.quotationNo}</strong> has been forwarded to our sales team.
+                    </p>
+                    <div className="pt-1">
+                      <Link
+                        href={`/merchant/quotations/${quotationSuccess.quotationId}`}
+                        className="text-[11px] font-bold text-[#065F46] underline hover:text-[#002050]"
+                      >
+                        View Quotation Details &rarr;
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Card>
+
+            {/* Offer Bands Soft Chips Card */}
+            <Card className="p-5 border-[#E4E8EF] space-y-2.5 bg-[#F5F8FC]">
+              <div className="text-[10px] font-bold text-[#2C4868] uppercase tracking-wider flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-[#F26A21]" />
+                Volume Discount Bands
+              </div>
+              <div className="space-y-1.5 text-xs">
+                <div className="flex justify-between items-center bg-white p-2 rounded-lg border border-[#E4E8EF]">
+                  <span className="text-[#44546C]">Standard Batch: ₹0 - ₹20,000</span>
+                  <span className="font-bold text-[#002050]">Regular Rates</span>
+                </div>
+                <div className="flex justify-between items-center bg-[#FFF9F5] p-2 rounded-lg border border-[#F26A21]/20">
+                  <span className="text-[#002050] font-medium">Bulk Tier 1: ₹20,000 - ₹50,000</span>
+                  <span className="font-bold text-[#F26A21]">Special Wholesale Band</span>
+                </div>
+                <div className="flex justify-between items-center bg-[#ECFDF5] p-2 rounded-lg border border-[#A7F3D0]">
+                  <span className="text-[#002050] font-medium">Super Wholesale: ₹50,000+</span>
+                  <span className="font-bold text-[#1E8E5A]">Max Margin Tier</span>
+                </div>
+              </div>
+            </Card>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

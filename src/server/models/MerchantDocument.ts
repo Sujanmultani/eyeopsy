@@ -10,7 +10,7 @@ export type DocumentType =
 export type DocumentStatus = "submitted" | "verified" | "rejected";
 
 export interface IMerchantDocument extends Document {
-  merchantId: mongoose.Types.ObjectId;
+  merchantId?: mongoose.Types.ObjectId;
   type: DocumentType;
   cloudinaryPublicId: string;
   mimeType: string;
@@ -26,7 +26,7 @@ const MerchantDocumentSchema = new Schema<IMerchantDocument>(
     merchantId: {
       type: Schema.Types.ObjectId,
       ref: "Merchant",
-      required: true,
+      required: false,
       index: true,
     },
     type: {

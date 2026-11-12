@@ -2,31 +2,28 @@
 
 import { useEffect, useState } from "react";
 import {
-  SlidersHorizontal,
   Save,
   AlertCircle,
   CheckCircle2,
   Loader2,
+  Clock,
+  Sparkles,
+  Layers,
   ShieldAlert,
-  Info,
+  X,
 } from "lucide-react";
-
-interface SettingsState {
-  firstOrderMinQty: number;
-  repeatOrderMinQty: number;
-  minQtyScope: "cart_total" | "per_product";
-  updatedAt?: string;
-}
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
 
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState<SettingsState>({
-    firstOrderMinQty: 50,
-    repeatOrderMinQty: 100,
-    minQtyScope: "cart_total",
-  });
   const [firstOrderMinQty, setFirstOrderMinQty] = useState<number>(50);
   const [repeatOrderMinQty, setRepeatOrderMinQty] = useState<number>(100);
   const [minQtyScope, setMinQtyScope] = useState<"cart_total" | "per_product">("cart_total");
+  const [trialEnabled, setTrialEnabled] = useState<boolean>(false);
+  const [trialQty, setTrialQty] = useState<number>(10);
+  const [reservationMinutes, setReservationMinutes] = useState<number>(30);
+  const [defaultGstPercent, setDefaultGstPercent] = useState<number>(18);
   const [reason, setReason] = useState("");
 
   const [loading, setLoading] = useState(true);
@@ -34,41 +31,61 @@ export default function AdminSettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  // Reason-required dialog state
+  const [showReasonDialog, setShowReasonDialog] = useState(false);
+
   useEffect(() => {
+    let active = true;
     async function fetchSettings() {
-      setLoading(true);
       try {
         const res = await fetch("/api/admin/settings");
         if (!res.ok) {
           throw new Error("Failed to load settings");
         }
         const data = await res.json();
-        setSettings(data);
-        setFirstOrderMinQty(data.firstOrderMinQty);
-        setRepeatOrderMinQty(data.repeatOrderMinQty);
-        setMinQtyScope(data.minQtyScope);
+        if (active) {
+          setFirstOrderMinQty(data.firstOrderMinQty ?? 50);
+          setRepeatOrderMinQty(data.repeatOrderMinQty ?? 100);
+          setMinQtyScope(data.minQtyScope ?? "cart_total");
+          setTrialEnabled(Boolean(data.trialEnabled));
+          setTrialQty(data.trialQty ?? 10);
+          setReservationMinutes(data.reservationMinutes ?? 30);
+          setDefaultGstPercent(data.defaultGstPercent ?? 18);
+        }
       } catch (err: unknown) {
         const e = err as Error;
-        setError(e.message || "Could not load platform settings");
+        if (active) {
+          setError(e.message || "Could not load platform settings");
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
     fetchSettings();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  async function handleSave(e: React.FormEvent) {
+  function handleTriggerSave(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
 
-    if (!reason.trim()) {
-      setError("A justification reason is required to update order rule settings.");
+    if (firstOrderMinQty < 1 || repeatOrderMinQty < 1) {
+      setError("Minimum order quantities must be at least 1 unit.");
       return;
     }
 
-    if (firstOrderMinQty < 1 || repeatOrderMinQty < 1) {
-      setError("Minimum order quantities must be at least 1 unit.");
+    // Open reason-required confirmation dialog
+    setShowReasonDialog(true);
+  }
+
+  async function handleConfirmSave() {
+    if (!reason.trim()) {
+      setError("A justification reason is required to update order rule settings.");
       return;
     }
 
@@ -81,6 +98,10 @@ export default function AdminSettingsPage() {
           firstOrderMinQty: Number(firstOrderMinQty),
           repeatOrderMinQty: Number(repeatOrderMinQty),
           minQtyScope,
+          trialEnabled,
+          trialQty: Number(trialQty),
+          reservationMinutes: Number(reservationMinutes),
+          defaultGstPercent: Number(defaultGstPercent),
           reason: reason.trim(),
         }),
       });
@@ -90,9 +111,9 @@ export default function AdminSettingsPage() {
         throw new Error(data.error || "Failed to update platform settings");
       }
 
-      setSettings(data.settings);
-      setSuccess("Platform minimum order settings updated successfully! Changes take effect immediately across all merchant checkouts.");
+      setSuccess("Platform configuration updated successfully and recorded in immutable audit log.");
       setReason("");
+      setShowReasonDialog(false);
     } catch (err: unknown) {
       const e = err as Error;
       setError(e.message || "Failed to update settings");
@@ -103,183 +124,264 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <div className="p-12 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#0B2A5B]" />
+      <div className="space-y-6 animate-pulse max-w-5xl font-sans pb-16">
+        <div className="h-6 bg-[#E4E8EF] rounded w-1/4" />
+        <div className="h-48 bg-white border border-[#E4E8EF] rounded-2xl" />
+        <div className="h-48 bg-white border border-[#E4E8EF] rounded-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold tracking-tight text-[#0B2A5B] flex items-center gap-2">
-          <SlidersHorizontal className="w-5 h-5 text-[#F26A21]" />
-          Platform Order Rules & Minimum Quantities
-        </h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Configure wholesale buyer thresholds for first-time versus repeat optical merchants.
-        </p>
-      </div>
+    <div className="space-y-8 max-w-5xl font-sans pb-16">
+      {/* Title */}
+      <PageHeader
+        eyebrow="SYSTEM CONFIGURATION"
+        title="Platform Settings &"
+        titleAccent="Global Rules"
+        subtitle="Configure minimum wholesale batch sizes, trial pack exemptions, stock reservation TTL, and tax defaults."
+      />
 
-      {/* Info card */}
-      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-3">
-        <Info className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <span className="font-bold">Strict Server-Enforced Rules</span>
-          <p className="text-amber-800">
-            EYEOPSY enforces quantity minimums on every order creation, quotation request, and Razorpay payment initialization. Single-unit and below-minimum carts are rejected with HTTP 422 immediately.
-          </p>
-        </div>
-      </div>
-
-      {/* Feedback alerts */}
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-600" />
+        <div className="p-4 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#D64545] flex items-center gap-3 text-xs font-semibold">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-600" />
+        <div className="p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#1E8E5A] flex items-center gap-3 text-xs font-semibold">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
           <span>{success}</span>
         </div>
       )}
 
-      {/* Settings Form */}
-      <form onSubmit={handleSave} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* First Order Min Qty */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              First Order Minimum Qty (Units)
-            </label>
-            <input
-              type="number"
-              min={1}
-              value={firstOrderMinQty}
-              onChange={(e) => setFirstOrderMinQty(parseInt(e.target.value, 10) || 0)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2A5B] font-mono font-bold"
-              required
-            />
-            <p className="text-[11px] text-slate-400">
-              Applies to newly approved merchants where completed order count is 0 (Default: 50).
-            </p>
+      <form onSubmit={handleTriggerSave} className="space-y-6">
+        
+        {/* Grouped Card 1: Minimum Order Quantities (MOQ) */}
+        <Card className="p-6 bg-white border border-[#E4E8EF] shadow-sm space-y-5">
+          <div className="border-b border-[#E4E8EF] pb-3 flex items-center gap-2.5">
+            <Layers className="w-5 h-5 text-[#F26A21]" />
+            <h2 className="text-base font-extrabold text-[#002050] tracking-tight">
+              Wholesale Minimum Order Quantities (MOQ)
+            </h2>
           </div>
 
-          {/* Repeat Order Min Qty */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Repeat Order Minimum Qty (Units)
-            </label>
-            <input
-              type="number"
-              min={1}
-              value={repeatOrderMinQty}
-              onChange={(e) => setRepeatOrderMinQty(parseInt(e.target.value, 10) || 0)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2A5B] font-mono font-bold"
-              required
-            />
-            <p className="text-[11px] text-slate-400">
-              Applies to returning merchants who have at least 1 completed paid order (Default: 100).
-            </p>
-          </div>
-        </div>
-
-        {/* Scope Selector */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-            Minimum Quantity Scope
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label
-              className={`p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
-                minQtyScope === "cart_total"
-                  ? "border-[#0B2A5B] bg-blue-50/50 shadow-sm ring-1 ring-[#0B2A5B]"
-                  : "border-slate-200 hover:bg-slate-50"
-              }`}
-            >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#002050] mb-1.5">
+                First Order Min Qty (Units) *
+              </label>
               <input
-                type="radio"
-                name="minQtyScope"
-                value="cart_total"
-                checked={minQtyScope === "cart_total"}
-                onChange={() => setMinQtyScope("cart_total")}
-                className="mt-0.5 text-[#0B2A5B]"
+                type="number"
+                min={1}
+                value={firstOrderMinQty}
+                onChange={(e) => setFirstOrderMinQty(parseInt(e.target.value, 10) || 1)}
+                className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-bold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+                required
               />
-              <div className="text-xs">
-                <span className="font-bold text-slate-900 block">Cart Total (Aggregate)</span>
-                <span className="text-slate-500">
-                  Total sum of all lens lines and products in the order must meet or exceed minimum units.
-                </span>
-              </div>
-            </label>
+              <p className="text-[11px] text-[#6B7A90] mt-1.5">
+                Applied when merchant.completedOrderCount === 0 (Default: 50 units)
+              </p>
+            </div>
 
-            <label
-              className={`p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
-                minQtyScope === "per_product"
-                  ? "border-[#0B2A5B] bg-blue-50/50 shadow-sm ring-1 ring-[#0B2A5B]"
-                  : "border-slate-200 hover:bg-slate-50"
-              }`}
-            >
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#002050] mb-1.5">
+                Repeat Order Min Qty (Units) *
+              </label>
               <input
-                type="radio"
-                name="minQtyScope"
-                value="per_product"
-                checked={minQtyScope === "per_product"}
-                onChange={() => setMinQtyScope("per_product")}
-                className="mt-0.5 text-[#0B2A5B]"
+                type="number"
+                min={1}
+                value={repeatOrderMinQty}
+                onChange={(e) => setRepeatOrderMinQty(parseInt(e.target.value, 10) || 1)}
+                className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-bold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+                required
               />
-              <div className="text-xs">
-                <span className="font-bold text-slate-900 block">Per Product (Line Item)</span>
-                <span className="text-slate-500">
-                  Every individual product line item in the order must satisfy the minimum required units.
-                </span>
-              </div>
-            </label>
+              <p className="text-[11px] text-[#6B7A90] mt-1.5">
+                Applied when merchant has ≥ 1 completed orders (Default: 100 units)
+              </p>
+            </div>
           </div>
-        </div>
 
-        {/* Reason field (mandatory per RULES.md) */}
-        <div className="space-y-1.5 pt-2 border-t border-slate-100">
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-            <ShieldAlert className="w-3.5 h-3.5 text-[#F26A21]" />
-            Audit Log Justification Reason (Required)
-          </label>
-          <textarea
-            rows={2}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="e.g., Seasonal wholesale adjustment approved by operational committee"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]"
-            required
-          />
-          <p className="text-[11px] text-slate-400">
-            Recorded in the immutable system AuditLog with before/after snapshots for accountability.
-          </p>
-        </div>
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#002050] mb-1.5">
+              Minimum Quantity Evaluation Scope
+            </label>
+            <select
+              value={minQtyScope}
+              onChange={(e) => setMinQtyScope(e.target.value as "cart_total" | "per_product")}
+              className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-semibold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+            >
+              <option value="cart_total">Cart Total (Aggregated sum of all variant quantities across products)</option>
+              <option value="per_product">Per Product (Each selected SKU must individually meet the minimum)</option>
+            </select>
+          </div>
+        </Card>
 
-        {/* Action Button */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-          <span className="text-[11px] text-slate-400">
-            Last Updated: {settings.updatedAt ? new Date(settings.updatedAt).toLocaleString("en-IN") : "Default settings"}
-          </span>
-          <button
+        {/* Grouped Card 2: Trial Pack Order Rules */}
+        <Card className="p-6 bg-white border border-[#E4E8EF] shadow-sm space-y-5">
+          <div className="border-b border-[#E4E8EF] pb-3 flex items-center gap-2.5">
+            <Sparkles className="w-5 h-5 text-[#F26A21]" />
+            <h2 className="text-base font-extrabold text-[#002050] tracking-tight">
+              Trial Pack Sample Rules
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 p-4 bg-[#F5F8FC] rounded-2xl border border-[#E4E8EF]">
+              <input
+                type="checkbox"
+                id="trialEnabled"
+                checked={trialEnabled}
+                onChange={(e) => setTrialEnabled(e.target.checked)}
+                className="w-4 h-4 text-[#F26A21] focus:ring-[#F26A21] rounded"
+              />
+              <label htmlFor="trialEnabled" className="text-xs font-bold text-[#002050] cursor-pointer">
+                Enable Merchant Trial Orders (Exempt from standard MOQ)
+              </label>
+            </div>
+
+            <p className="text-[11px] text-[#6B7A90]">
+              Allows newly verified optical merchants a single one-time small trial order to evaluate product quality before committing to wholesale batches.
+            </p>
+
+            <div className="max-w-xs">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#002050] mb-1.5">
+                Trial Max Quantity (Units)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={trialQty}
+                onChange={(e) => setTrialQty(parseInt(e.target.value, 10) || 1)}
+                className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-bold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+              />
+            </div>
+          </div>
+        </Card>
+
+        {/* Grouped Card 3: Stock Reservation & Inventory TTL */}
+        <Card className="p-6 bg-white border border-[#E4E8EF] shadow-sm space-y-5">
+          <div className="border-b border-[#E4E8EF] pb-3 flex items-center gap-2.5">
+            <Clock className="w-5 h-5 text-[#F26A21]" />
+            <h2 className="text-base font-extrabold text-[#002050] tracking-tight">
+              Stock Reservation & Expiry
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#002050] mb-1.5">
+                Stock Reservation TTL (Minutes) *
+              </label>
+              <input
+                type="number"
+                min={5}
+                value={reservationMinutes}
+                onChange={(e) => setReservationMinutes(parseInt(e.target.value, 10) || 30)}
+                className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-bold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+                required
+              />
+              <p className="text-[11px] text-[#6B7A90] mt-1.5">
+                Duration unpaid checkout orders hold reserved warehouse stock before auto-release (Default: 30 min).
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#002050] mb-1.5">
+                Default GST Rate (%) *
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={28}
+                value={defaultGstPercent}
+                onChange={(e) => setDefaultGstPercent(parseFloat(e.target.value) || 18)}
+                className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-bold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+                required
+              />
+              <p className="text-[11px] text-[#6B7A90] mt-1.5">
+                Default GST percentage applied to optical lens care consumables (Standard: 18%).
+              </p>
+            </div>
+          </div>
+        </Card>
+
+        {/* Submit trigger button */}
+        <div className="flex justify-end pt-4">
+          <Button
             type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B2A5B] hover:bg-[#071C3D] text-white text-xs font-semibold shadow-sm transition-colors disabled:opacity-50"
+            variant="primary"
+            className="flex items-center gap-2"
           >
-            {saving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Save className="w-4 h-4 text-[#F26A21]" />
-            )}
-            <span>Save Settings</span>
-          </button>
+            <Save className="w-4 h-4" />
+            <span>Save Configuration</span>
+          </Button>
         </div>
       </form>
+
+      {/* Reason-Required Confirmation Dialog */}
+      {showReasonDialog && (
+        <div className="fixed inset-0 z-50 bg-[#002050]/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-[#E4E8EF] relative">
+            <button
+              onClick={() => setShowReasonDialog(false)}
+              className="absolute top-5 right-5 text-[#6B7A90] hover:text-[#002050] transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div>
+              <div className="w-10 h-10 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center text-[#D98A00] mb-3">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] uppercase font-bold tracking-widest text-[#F26A21]">
+                AUDITED ACTION
+              </span>
+              <h3 className="font-black text-[#002050] text-xl">Confirm Settings Change</h3>
+              <p className="text-xs text-[#6B7A90] mt-1">
+                Every settings modification directly alters global pricing and MOQ validation. Please provide the regulatory or business rationale.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="font-bold text-[#002050] block text-xs">
+                Mandatory Change Justification Reason <span className="text-[#D64545]">*</span>
+              </label>
+              <textarea
+                required
+                rows={3}
+                placeholder="e.g. Approved by management for seasonal promotional batch or GST compliance update"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                className="w-full p-3 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs text-[#002050] focus:outline-none focus:border-[#F26A21] focus:ring-2 focus:ring-[#F26A21]/20 transition"
+              />
+              <p className="text-[10px] text-[#6B7A90]">
+                This reason will be permanently committed to the immutable audit log along with your admin ID and timestamp.
+              </p>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setShowReasonDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleConfirmSave}
+                disabled={saving || !reason.trim()}
+              >
+                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />}
+                Confirm & Save Changes
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

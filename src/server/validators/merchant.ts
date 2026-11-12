@@ -9,6 +9,19 @@ export const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
 // Indian Mobile regex: 10 digits starting with 6-9
 export const MOBILE_REGEX = /^[6-9]\d{9}$/;
 
+export function normalizeIndianMobile(raw: string): string {
+  if (!raw) return "";
+  let cleaned = raw.replace(/[^\d+]/g, "").replace(/\s+/g, "");
+  if (cleaned.startsWith("+91")) {
+    cleaned = cleaned.slice(3);
+  } else if (cleaned.startsWith("91") && cleaned.length === 12) {
+    cleaned = cleaned.slice(2);
+  } else if (cleaned.startsWith("0") && cleaned.length === 11) {
+    cleaned = cleaned.slice(1);
+  }
+  return cleaned.replace(/\D/g, "");
+}
+
 // Indian PIN Code regex: 6 digits
 export const PINCODE_REGEX = /^[1-9][0-9]{5}$/;
 
@@ -20,27 +33,32 @@ export const businessInfoSchema = z.object({
   businessName: z.string().trim().min(2, "Business name must be at least 2 characters"),
   businessType: z.string().trim().min(2, "Please select or specify a business type"),
   businessEmail: z.string().trim().email("Please provide a valid business email"),
-  mobile: z.string().trim().regex(MOBILE_REGEX, "Enter a valid 10-digit Indian mobile number"),
+  mobile: z.preprocess(
+    (val) => (typeof val === "string" ? normalizeIndianMobile(val) : val),
+    z.string().regex(MOBILE_REGEX, "Enter a valid 10-digit Indian mobile number")
+  ),
   address: z.object({
     line1: z.string().trim().min(5, "Address line 1 must be at least 5 characters"),
     city: z.string().trim().min(2, "City is required"),
     state: z.string().trim().min(2, "State is required"),
     pin: z.string().trim().regex(PINCODE_REGEX, "Enter a valid 6-digit PIN code"),
   }),
-  gstin: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(GSTIN_REGEX, "Invalid GSTIN format (e.g. 24AAAAA0000A1Z5)")
-    .optional()
-    .or(z.literal("")),
-  pan: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(PAN_REGEX, "Invalid PAN format (e.g. ABCDE1234F)")
-    .optional()
-    .or(z.literal("")),
+  gstin: z.preprocess(
+    (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
+    z
+      .string()
+      .regex(GSTIN_REGEX, "Invalid GSTIN format (e.g. 24AAAAA0000A1Z5)")
+      .optional()
+      .or(z.literal(""))
+  ),
+  pan: z.preprocess(
+    (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
+    z
+      .string()
+      .regex(PAN_REGEX, "Invalid PAN format (e.g. ABCDE1234F)")
+      .optional()
+      .or(z.literal(""))
+  ),
 });
 
 export const authorizedPersonSchema = z.object({
@@ -77,44 +95,57 @@ export const accountSecuritySchema = z.object({
   path: ["confirmPassword"],
 });
 
-export const merchantSignupSchema = z.object({
-  businessName: z.string().trim().min(2),
-  businessType: z.string().trim().min(2),
-  businessEmail: z.string().trim().email(),
-  mobile: z.string().trim().regex(MOBILE_REGEX),
-  address: z.object({
-    line1: z.string().trim().min(5),
-    city: z.string().trim().min(2),
-    state: z.string().trim().min(2),
-    pin: z.string().trim().regex(PINCODE_REGEX),
-  }),
-  gstin: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(GSTIN_REGEX)
-    .optional()
-    .or(z.literal("")),
-  pan: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(PAN_REGEX)
-    .optional()
-    .or(z.literal("")),
-  authorizedPerson: authorizedPersonSchema,
-  documents: z.array(uploadedDocumentSchema).min(1, "At least one verification document is required"),
-  password: z
-    .string()
-    .min(8)
-    .regex(PASSWORD_POLICY),
-  termsAccepted: z.boolean().refine((val) => val === true, {
-    message: "You must accept the Terms and Conditions",
-  }),
-  privacyAccepted: z.boolean().refine((val) => val === true, {
-    message: "You must accept the Privacy Policy",
-  }),
-});
+export const merchantSignupSchema = z
+  .object({
+    businessName: z.string().trim().min(2, "Business name must be at least 2 characters"),
+    businessType: z.string().trim().min(2, "Business type is required"),
+    businessEmail: z.string().trim().email("Enter a valid business email"),
+    mobile: z.preprocess(
+      (val) => (typeof val === "string" ? normalizeIndianMobile(val) : val),
+      z.string().regex(MOBILE_REGEX, "Enter a valid 10-digit Indian mobile number")
+    ),
+    address: z.object({
+      line1: z.string().trim().min(5, "Address line 1 must be at least 5 characters"),
+      city: z.string().trim().min(2, "City is required"),
+      state: z.string().trim().min(2, "State is required"),
+      pin: z.string().trim().regex(PINCODE_REGEX, "Enter a valid 6-digit PIN code"),
+    }),
+    gstin: z.preprocess(
+      (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
+      z.string().regex(GSTIN_REGEX, "Invalid GSTIN format").optional().or(z.literal(""))
+    ),
+    pan: z.preprocess(
+      (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
+      z.string().regex(PAN_REGEX, "Invalid PAN format").optional().or(z.literal(""))
+    ),
+    authorizedPerson: authorizedPersonSchema,
+    documents: z.array(uploadedDocumentSchema).min(1, "At least one verification document is required"),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .regex(PASSWORD_POLICY, "Password does not meet complexity requirements"),
+    termsAccepted: z.boolean().refine((val) => val === true, {
+      message: "You must accept the Terms and Conditions",
+    }),
+    privacyAccepted: z.boolean().refine((val) => val === true, {
+      message: "You must accept the Privacy Policy",
+    }),
+  })
+  .refine(
+    (data) => {
+      const types = data.documents.map((d) => d.type);
+      const hasIdentityPan = types.includes("identity_pan");
+      const hasBusinessDoc = types.some((t) =>
+        ["gst_certificate", "business_pan", "shop_license", "udyam"].includes(t)
+      );
+      return hasIdentityPan && hasBusinessDoc;
+    },
+    {
+      message:
+        "Identity PAN and at least one business registration document (GST Certificate, Business PAN, Shop License, or Udyam) are required",
+      path: ["documents"],
+    }
+  );
 
 export const reviewMerchantSchema = z.object({
   action: z.enum(["approve", "reject", "needs_info"]),

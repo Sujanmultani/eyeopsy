@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EYEOPSY — Optical Care B2B Platform
 
-## Getting Started
+EYEOPSY is a dedicated B2B optical commerce platform powering optical retailers and eye-care merchants across India. It supports streamlined merchant onboarding, automated KYC verification, LENZGLOW cleaner distribution, bulk wholesale ordering with quantity-based minimum order rules (MOQ), real-time GST calculation, immutable double-entry stock ledgers, and audit logging.
 
-First, run the development server:
+---
+
+## Setup Guide
+
+### 1. Prerequisites
+- **Node.js**: v20 or newer
+- **Package Manager**: `npm`
+- **Database**: MongoDB Atlas or local MongoDB instance (v6+)
+
+### 2. Environment Variables
+Copy `.env.example` to `.env.local` and configure your credentials:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Key environment variables:
+- `MONGODB_URI`: MongoDB connection string.
+- `JWT_SECRET`: Secret key for HMAC-SHA256 session token signing (minimum 32 characters).
+- `APP_URL`: Canonical application URL (e.g., `http://localhost:3000`).
+- `CRON_SECRET`: Bearer token for scheduled jobs (e.g. `/api/cron/expire-orders`).
+- `SMTP_*`: SMTP host, port, credentials, and from-address for transactional emails.
+- `CLOUDINARY_*`: Cloudinary credentials for secure authenticated KYC document storage.
+- `UPSTASH_*`: Upstash Redis REST credentials for distributed sliding-window rate limiting.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Database Seeding
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Initialize the database with the default Super Admin and the seed catalogue:
 
-## Learn More
+```bash
+# 1. Seed initial administrator
+npm run seed:admin
 
-To learn more about Next.js, take a look at the following resources:
+# 2. Seed catalogue (Categories, LENZGLOW products, lens accessories, and initial stock)
+npm run seed:catalogue
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4. Running the Application
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# Run local development server
+npm run dev
+```
 
-## Deploy on Vercel
+Visit [http://localhost:3000](http://localhost:3000) in your browser:
+- **Merchant Portal**: `/merchant`
+- **Admin Portal**: `/admin`
+- **Merchant Onboarding**: `/merchant/signup`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 5. Running Tests
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run the full automated test suite using Vitest:
+
+```bash
+# Run all unit and integration tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+```
+
+### 6. Linting and Type Checking
+
+```bash
+# Run ESLint across all TypeScript and TSX files
+npm run lint
+
+# Run TypeScript type check
+npx tsc --noEmit
+
+# Validate production build bundle
+npm run build
+```

@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export type UserRole = "merchant" | "admin" | "consumer";
+export type AdminRole = "super_admin" | "operations" | "accounts" | "support";
 export type UserStatus = "active" | "suspended" | "locked";
 
 export interface IUser extends Document {
@@ -8,10 +9,15 @@ export interface IUser extends Document {
   mobile?: string;
   passwordHash: string;
   role: UserRole;
+  adminRole?: AdminRole;
   status: UserStatus;
+  forcePasswordReset?: boolean;
   failedLoginCount: number;
+  hourlyFailedCount?: number;
+  hourlyFailedResetAt?: Date | null;
   lockUntil?: Date | null;
   lastLoginAt?: Date | null;
+  lastLoginIpUaHash?: string | null;
   tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
@@ -41,6 +47,16 @@ const UserSchema = new Schema<IUser>(
       default: "merchant",
       index: true,
     },
+    adminRole: {
+      type: String,
+      enum: ["super_admin", "operations", "accounts", "support"],
+      default: "super_admin",
+      index: true,
+    },
+    forcePasswordReset: {
+      type: Boolean,
+      default: false,
+    },
     status: {
       type: String,
       enum: ["active", "suspended", "locked"],
@@ -51,12 +67,24 @@ const UserSchema = new Schema<IUser>(
       type: Number,
       default: 0,
     },
+    hourlyFailedCount: {
+      type: Number,
+      default: 0,
+    },
+    hourlyFailedResetAt: {
+      type: Date,
+      default: null,
+    },
     lockUntil: {
       type: Date,
       default: null,
     },
     lastLoginAt: {
       type: Date,
+      default: null,
+    },
+    lastLoginIpUaHash: {
+      type: String,
       default: null,
     },
     tokenVersion: {

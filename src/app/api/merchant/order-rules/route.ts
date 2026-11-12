@@ -17,13 +17,16 @@ export async function GET() {
       return NextResponse.json({ error: "Merchant profile not found" }, { status: 404 });
     }
 
-    const { requiredMinQty, isFirstOrder, minQtyScope } = await getRequiredMinQty(merchant._id);
+    const rules = await getRequiredMinQty(merchant._id);
 
     return NextResponse.json({
-      requiredMinQty,
-      isFirstOrder,
-      minQtyScope,
-      currentCartQty: 0,
+      requiredMinQty: rules.requiredMinQty,
+      isFirstOrder: rules.isFirstOrder,
+      minQtyScope: rules.minQtyScope,
+      completedOrderCount: rules.completedOrderCount,
+      trialEnabled: rules.trialEnabled,
+      trialQty: rules.trialQty,
+      isTrialEligible: rules.isTrialEligible,
     });
   } catch (error: unknown) {
     const err = error as Error;

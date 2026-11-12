@@ -5,7 +5,6 @@ import {
   PASSWORD_POLICY,
   MOBILE_REGEX,
   PINCODE_REGEX,
-  businessInfoSchema,
   accountSecuritySchema,
 } from "@/server/validators/merchant";
 

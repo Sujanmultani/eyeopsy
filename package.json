@@ -9,7 +9,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "seed:admin": "tsx src/server/scripts/seed-admin.ts",
-    "check:db": "tsx src/server/scripts/check-db.ts"
+    "admin:reset-password": "tsx src/server/scripts/reset-admin-password.ts",
+    "seed:catalogue": "tsx src/server/scripts/seed-catalogue.ts",
+    "migrate:products": "tsx src/server/scripts/migrate-products.ts",
+    "check:db": "tsx src/server/scripts/check-db.ts",
+    "check:env": "tsx src/server/scripts/check-env.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
@@ -24,6 +28,8 @@
     "mongoose": "^9.10.4",
     "next": "16.3.8",
     "nodemailer": "^10.0.13",
+    "pdfkit": "^0.20.2",
+    "razorpay": "^2.9.8",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-hook-form": "^7.89.0",
@@ -35,6 +41,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

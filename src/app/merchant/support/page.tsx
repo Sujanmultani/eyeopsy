@@ -1,0 +1,271 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Send,
+  MessageSquare,
+  CheckCircle2,
+  Loader2,
+  Headphones,
+} from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Card } from "@/components/ui/Card";
+import { StatusChip } from "@/components/ui/StatusChip";
+import { Button } from "@/components/ui/Button";
+
+interface TicketItem {
+  id: string;
+  subject: string;
+  category: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+  date: string;
+  lastReply: string;
+  orderNo?: string;
+}
+
+export default function MerchantSupportPage() {
+  const [tickets, setTickets] = useState<TicketItem[]>([
+    {
+      id: "TKT-8901",
+      subject: "Courier tracking delay for 500 unit LENZGLOW shipment",
+      category: "Shipping & Delivery",
+      status: "IN_PROGRESS",
+      date: "04 Oct 2026",
+      lastReply: "Blue Dart tracking updated. Scheduled for delivery tomorrow morning.",
+      orderNo: "ORD-2026-1049",
+    },
+    {
+      id: "TKT-8742",
+      subject: "Requesting additional GST credit note for batch settlement",
+      category: "Tax & Invoicing",
+      status: "RESOLVED",
+      date: "28 Sep 2026",
+      lastReply: "Credit note CN-2026-08 issued and available in your Invoices tab.",
+      orderNo: "ORD-2026-0982",
+    },
+    {
+      id: "TKT-8610",
+      subject: "Special custom branding enquiry for optical microfiber cloths",
+      category: "Product Customization",
+      status: "RESOLVED",
+      date: "15 Sep 2026",
+      lastReply: "Custom quote generated and sent to your Quotations portal.",
+    },
+  ]);
+
+  // Form states
+  const [subject, setSubject] = useState("");
+  const [category, setCategory] = useState("Shipping & Delivery");
+  const [orderNo, setOrderNo] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setSuccessMsg(null);
+
+    // Simulate ticket creation
+    await new Promise((r) => setTimeout(r, 600));
+
+    const newTicket: TicketItem = {
+      id: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
+      subject: subject.trim(),
+      category,
+      status: "OPEN",
+      date: "Today",
+      lastReply: "Your request has been assigned to an Optical Account Manager.",
+      orderNo: orderNo.trim() || undefined,
+    };
+
+    setTickets([newTicket, ...tickets]);
+    setSubject("");
+    setOrderNo("");
+    setMessage("");
+    setSubmitting(false);
+    setSuccessMsg(`Ticket ${newTicket.id} created successfully. Our team typically replies within 2 business hours.`);
+  }
+
+  return (
+    <div className="space-y-8 max-w-7xl font-sans pb-16">
+      {/* Header */}
+      <PageHeader
+        eyebrow="CUSTOMER SUCCESS"
+        title="Merchant"
+        titleAccent="Support Desk"
+        subtitle="Submit queries regarding bulk shipments, order adjustments, and dedicated optical account manager assistance."
+      />
+
+      {/* Grid: Ticket Form on Left (5 cols) & Tickets List on Right (7 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        {/* ================= LEFT: Create Ticket Form ================= */}
+        <div className="lg:col-span-5 space-y-6">
+          <Card className="p-6 sm:p-7 bg-white border border-[#E4E8EF] shadow-sm space-y-5">
+            <div className="border-b border-[#E4E8EF] pb-3 flex items-center gap-2.5">
+              <Headphones className="w-5 h-5 text-[#F26A21]" />
+              <h3 className="font-extrabold text-[#002050] text-sm uppercase tracking-wider">
+                Create Support Ticket
+              </h3>
+            </div>
+
+            {successMsg && (
+              <div className="p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl text-[#1E8E5A] text-xs font-semibold flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              <div>
+                <label className="font-bold text-[#002050] block mb-1">
+                  Issue Category *
+                </label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-semibold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+                >
+                  <option value="Shipping & Delivery">Shipping & Courier Tracking</option>
+                  <option value="Tax & Invoicing">Tax Invoice or GST Revision</option>
+                  <option value="Payment & Settlements">Payment & Refund Reconciliation</option>
+                  <option value="Damaged Goods">Damaged / Defective Stock</option>
+                  <option value="Product Customization">Wholesale Customization & Quote</option>
+                  <option value="Other">Other Enquiry</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-bold text-[#002050] block mb-1">
+                  Subject *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Courier tracking enquiry for ORD-1049"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-semibold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-[#002050] block mb-1">
+                  Related Order Reference (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. ORD-2026-1049"
+                  value={orderNo}
+                  onChange={(e) => setOrderNo(e.target.value)}
+                  className="w-full p-2.5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs font-semibold text-[#002050] focus:outline-none focus:border-[#F26A21]"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-[#002050] block mb-1">
+                  Detailed Description *
+                </label>
+                <textarea
+                  required
+                  rows={4}
+                  placeholder="Please describe the issue or inquiry in detail..."
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="w-full p-3 bg-[#F5F8FC] border border-[#E4E8EF] rounded-xl text-xs text-[#002050] focus:outline-none focus:border-[#F26A21] focus:ring-2 focus:ring-[#F26A21]/20 transition"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={submitting}
+                className="w-full flex items-center justify-center gap-2"
+              >
+                {submitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+                <span>Submit Ticket</span>
+              </Button>
+            </form>
+          </Card>
+
+          {/* Quick contact card */}
+          <Card className="p-5 bg-[#F5F8FC] border border-[#E4E8EF] rounded-2xl text-xs space-y-2">
+            <h4 className="font-bold text-[#002050]">Direct Merchant Hotline</h4>
+            <p className="text-[#6B7A90]">
+              For urgent warehouse dispatch inquiries, reach your designated optical account representative directly at:
+            </p>
+            <div className="font-mono font-bold text-[#002050] pt-1">
+              📞 +91 1800 890 2026 (Mon-Sat, 9AM-7PM IST)
+            </div>
+          </Card>
+        </div>
+
+        {/* ================= RIGHT: Tickets List ================= */}
+        <div className="lg:col-span-7 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E4E8EF] pb-3">
+            <h3 className="font-extrabold text-[#002050] text-sm uppercase tracking-wider flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-[#F26A21]" />
+              Support History ({tickets.length})
+            </h3>
+            <span className="text-[11px] font-bold text-[#6B7A90]">
+              Active & Closed Tickets
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {tickets.map((t) => (
+              <Card
+                key={t.id}
+                className="p-5 bg-white border border-[#E4E8EF] shadow-sm hover:border-[#F26A21]/40 transition space-y-3"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono font-bold text-xs text-[#002050] bg-[#F5F8FC] border border-[#E4E8EF] px-2.5 py-0.5 rounded-lg">
+                      {t.id}
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7A90] bg-[#F5F8FC] px-2 py-0.5 rounded">
+                      {t.category}
+                    </span>
+                  </div>
+
+                  <StatusChip status={t.status} size="sm" />
+                </div>
+
+                <div>
+                  <h4 className="font-extrabold text-[#002050] text-sm leading-snug">
+                    {t.subject}
+                  </h4>
+                  {t.orderNo && (
+                    <div className="text-[11px] text-[#F26A21] font-semibold mt-0.5">
+                      Linked to: {t.orderNo}
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3 bg-[#F5F8FC] rounded-xl border border-[#E4E8EF] text-xs">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7A90] mb-1">
+                    Latest Resolution Note
+                  </div>
+                  <p className="text-[#44546C] font-medium leading-relaxed">
+                    {t.lastReply}
+                  </p>
+                </div>
+
+                <div className="text-[11px] text-[#6B7A90] flex items-center justify-between pt-1">
+                  <span>Created: {t.date}</span>
+                  <span className="font-semibold text-[#002050]">Optical Support Team</span>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

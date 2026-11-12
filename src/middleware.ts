@@ -2,12 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 import { SESSION_COOKIE_NAME, SessionPayload } from "@/server/lib/session-types";
 
-const JWT_SECRET_STRING = process.env.JWT_SECRET || "default_eyeopsy_super_secure_jwt_secret_key_32_chars";
-const JWT_SECRET = new TextEncoder().encode(JWT_SECRET_STRING);
+function getJwtSecret(): Uint8Array {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error(
+      "[Security Error]: JWT_SECRET environment variable is missing or shorter than 32 characters."
+    );
+  }
+  return new TextEncoder().encode(secret);
+}
 
 async function verifyToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     return payload as unknown as SessionPayload;
   } catch {
     return null;
@@ -16,6 +23,10 @@ async function verifyToken(token: string): Promise<SessionPayload | null> {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-pathname", pathname);
+  requestHeaders.set("x-url", req.url);
 
   // Static assets & API bypass
   if (
@@ -27,7 +38,13 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const cookieName =
+    process.env.NODE_ENV === "production"
+      ? "__Host-eyeopsy_session"
+      : SESSION_COOKIE_NAME;
+  const token =
+    req.cookies.get(cookieName)?.value ||
+    req.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await verifyToken(token) : null;
 
   // 1. Admin Routes Protection (/admin/*)
@@ -41,9 +58,18 @@ export async function middleware(req: NextRequest) {
 
   // 2. Merchant Portal Protection (/merchant/*)
   if (pathname.startsWith("/merchant")) {
-    // Public merchant signup page is accessible without auth
-    if (pathname === "/merchant/signup") {
-      return NextResponse.next();
+    // Public merchant pages accessible without auth
+    if (
+      pathname === "/merchant/signup" ||
+      pathname.startsWith("/merchant/signup") ||
+      pathname === "/merchant/terms" ||
+      pathname.startsWith("/merchant/terms")
+    ) {
+      return NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
     }
 
     // Unauthenticated merchant redirect
@@ -58,7 +84,11 @@ export async function middleware(req: NextRequest) {
       if (session.merchantStatus === "approved") {
         return NextResponse.redirect(new URL("/merchant", req.url));
       }
-      return NextResponse.next();
+      return NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
     }
 
     // Approved-only merchant pages (/merchant, /merchant/orders, etc.)
@@ -68,7 +98,11 @@ export async function middleware(req: NextRequest) {
   }
 
   // Response with Cache-Control no-store on protected paths
-  const response = NextResponse.next();
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
   if (pathname.startsWith("/admin") || pathname.startsWith("/merchant")) {
     response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     response.headers.set("Pragma", "no-cache");
