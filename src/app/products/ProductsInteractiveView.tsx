@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { RetailCheckoutModal } from "@/components/checkout/RetailCheckoutModal";
+import { useMerchantAuth } from "@/lib/useMerchantAuth";
 import {
   Sparkles,
   ShieldCheck,
@@ -26,6 +27,7 @@ import {
   Star,
   PhoneCall,
   Building2,
+  Lock,
 } from "lucide-react";
 
 export interface SerializedTier {
@@ -81,8 +83,27 @@ function formatInr(val: number): string {
 }
 
 export function ProductsInteractiveView({ products }: ProductsInteractiveViewProps) {
+  // Merchant authentication state
+  const { isMerchant, user } = useMerchantAuth();
+  const [merchantPromptOpen, setMerchantPromptOpen] = useState(false);
+
   // Procurement Channel Mode: 'retail' (single unit 1+) or 'wholesale' (dispensary 50+ MOQ)
+  // Non-merchants are strictly restricted to 'retail' (wholesale pricing is hidden)
   const [procurementMode, setProcurementMode] = useState<"retail" | "wholesale">("retail");
+
+  useEffect(() => {
+    if (!isMerchant && procurementMode === "wholesale") {
+      setProcurementMode("retail");
+    }
+  }, [isMerchant, procurementMode]);
+
+  const handleWholesaleToggle = () => {
+    if (!isMerchant) {
+      setMerchantPromptOpen(true);
+      return;
+    }
+    setProcurementMode("wholesale");
+  };
 
   // Filtering & View States: default to modern 3-column storefront grid
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -232,13 +253,35 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
       <div suppressHydrationWarning className="bg-[#001738] text-white py-3 px-4 sm:px-6 relative z-30">
         <div suppressHydrationWarning className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div suppressHydrationWarning className="flex items-center gap-2.5 text-center sm:text-left flex-wrap justify-center">
-            <span suppressHydrationWarning className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
-              <span>Lab Certified</span>
-            </span>
-            <span className="text-white/80 font-medium">
-              100% Safe for Multi-Layer AR Nanocoatings &bull; Direct Single Bottle Web Checkout &bull; Free Nationwide Delivery &bull; COD Available
-            </span>
+            {isMerchant ? (
+              <>
+                <span suppressHydrationWarning className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                  <span>Verified Merchant: {user?.merchant?.businessName || user?.email}</span>
+                </span>
+                <span className="text-white/80 font-medium">
+                  Dispensary Wholesale Tier Active &bull; 18% GST Input Credit Tax Invoices &bull; Factory Consignment Dispatch
+                </span>
+              </>
+            ) : (
+              <>
+                <span suppressHydrationWarning className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                  <span>Lab Certified</span>
+                </span>
+                <span className="text-white/80 font-medium">
+                  100% Safe for Multi-Layer AR Nanocoatings &bull; Direct Single Bottle Web Checkout &bull; Free Nationwide Delivery
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMerchantPromptOpen(true)}
+                  className="text-[#FFA372] hover:text-white font-bold text-xs underline inline-flex items-center gap-1 ml-1 cursor-pointer"
+                >
+                  <Store className="w-3.5 h-3.5" />
+                  <span>Optical Stores: Login for Wholesale Prices &rarr;</span>
+                </button>
+              </>
+            )}
           </div>
 
           <div suppressHydrationWarning className="flex items-center gap-2 shrink-0">
@@ -262,14 +305,16 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               <button
                 suppressHydrationWarning
                 type="button"
-                onClick={() => setProcurementMode("wholesale")}
+                onClick={handleWholesaleToggle}
                 className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold transition-colors ${
                   procurementMode === "wholesale"
                     ? "bg-[#F26A21] text-white"
-                    : "text-white/70 hover:text-white"
+                    : isMerchant
+                    ? "text-white/70 hover:text-white"
+                    : "text-white/50 hover:text-white/80"
                 }`}
               >
-                <Store className="w-3.5 h-3.5" />
+                {isMerchant ? <Store className="w-3.5 h-3.5" /> : <Lock className="w-3 h-3 text-orange-300" />}
                 <span>Dispensary Wholesale (50+)</span>
               </button>
             </div>
@@ -388,9 +433,9 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               suppressHydrationWarning
               role="button"
               tabIndex={0}
-              onClick={() => setProcurementMode("wholesale")}
+              onClick={handleWholesaleToggle}
               className={`p-6 rounded-3xl border-2 transition-all cursor-pointer relative text-left ${
-                procurementMode === "wholesale"
+                procurementMode === "wholesale" && isMerchant
                   ? "bg-white border-[#F26A21] shadow-md ring-2 ring-[#F26A21]/15"
                   : "bg-white/80 border-[#E4E8EF] hover:border-slate-300 hover:bg-white"
               }`}
@@ -399,19 +444,19 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 <div
                   suppressHydrationWarning
                   className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 ${
-                    procurementMode === "wholesale"
+                    procurementMode === "wholesale" && isMerchant
                       ? "bg-[#F26A21] text-white"
                       : "bg-orange-50 text-[#F26A21]"
                   }`}
                 >
-                  <Store className="w-6 h-6" />
+                  {isMerchant ? <Store className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#F26A21] bg-orange-50 px-2.5 py-0.5 rounded-md">
-                      Option 2 &bull; Wholesale
+                      {isMerchant ? "Option 2 &bull; Wholesale" : "Option 2 &bull; Merchant Login Required"}
                     </span>
-                    {procurementMode === "wholesale" && (
+                    {procurementMode === "wholesale" && isMerchant && (
                       <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
                         <Check className="w-3 h-3 text-emerald-600" /> Active Selection
                       </span>
@@ -421,16 +466,30 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                     Bulk Purchase (50+ Units)
                   </h3>
                   <p className="text-xs text-[#5E6E82] mt-1 leading-relaxed">
-                    Optical retail showrooms, optometrists &amp; eye clinics. Tiered volume rates (up to 54% profit margin) with 18% GST invoice for input tax credit.
+                    Optical retail showrooms, optometrists &amp; eye clinics. Tiered volume rates with 18% GST tax invoice for input credit.
                   </p>
                 </div>
               </div>
 
               <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="font-bold text-emerald-700">From ₹69 / unit &bull; 18% ITC Invoice</span>
-                <span className={`font-bold ${procurementMode === "wholesale" ? "text-[#F26A21]" : "text-slate-400"}`}>
-                  {procurementMode === "wholesale" ? "✓ Viewing Wholesale Tiers" : "Click to View Wholesale →"}
-                </span>
+                {isMerchant ? (
+                  <>
+                    <span className="font-bold text-emerald-700">From ₹69 / unit &bull; 18% ITC Invoice</span>
+                    <span className={`font-bold ${procurementMode === "wholesale" ? "text-[#F26A21]" : "text-slate-400"}`}>
+                      {procurementMode === "wholesale" ? "✓ Viewing Wholesale Tiers" : "Click to View Wholesale →"}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-bold text-[#F26A21] flex items-center gap-1">
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Wholesale prices locked</span>
+                    </span>
+                    <span className="font-bold text-[#F26A21]">
+                      Login as Merchant &rarr;
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -696,32 +755,46 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                         <div suppressHydrationWarning className="mt-8 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-[#F8FAFD] p-6 rounded-2xl" data-ui="pricing-dock">
                           <div suppressHydrationWarning>
                             <span className="text-xs font-bold text-slate-500 block">
-                              {procurementMode === "retail" ? "Single Unit Retail MRP" : "Dispensary Rate (50+ MOQ)"}
+                              {isMerchant && procurementMode === "wholesale"
+                                ? "Dispensary Rate (50+ MOQ)"
+                                : "Single Unit Retail MRP"}
                             </span>
                             <div suppressHydrationWarning className="flex items-baseline gap-2 mt-1">
                               <span className="text-3xl sm:text-4xl font-black text-[#002050]">
                                 ₹
-                                {procurementMode === "retail"
-                                  ? activeVariant.mrp.toFixed(2)
-                                  : (activeVariant.wholesaleEstPrice || Math.round(activeVariant.mrp * 0.6)).toFixed(2)}
+                                {isMerchant && procurementMode === "wholesale"
+                                  ? (activeVariant.wholesaleEstPrice || Math.round(activeVariant.mrp * 0.6)).toFixed(2)
+                                  : activeVariant.mrp.toFixed(2)}
                               </span>
                               <span className="text-xs text-slate-500 font-medium">
                                 per {activeVariant.label} (incl. taxes)
                               </span>
                             </div>
-                            {procurementMode === "retail" ? (
+                            {isMerchant ? (
+                              procurementMode === "retail" ? (
+                                <button
+                                  suppressHydrationWarning
+                                  type="button"
+                                  onClick={() => setProcurementMode("wholesale")}
+                                  className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline mt-1 inline-block"
+                                >
+                                  Switch to wholesale rate schedule &rarr;
+                                </button>
+                              ) : (
+                                <span className="text-xs text-emerald-700 font-bold mt-1 block">
+                                  41% Gross Margin &bull; 18% GST ITC Claimable
+                                </span>
+                              )
+                            ) : (
                               <button
                                 suppressHydrationWarning
                                 type="button"
-                                onClick={() => setProcurementMode("wholesale")}
-                                className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline mt-1 inline-block"
+                                onClick={() => setMerchantPromptOpen(true)}
+                                className="text-xs font-bold text-[#F26A21] hover:underline mt-1 inline-flex items-center gap-1 cursor-pointer"
                               >
-                                Need 50+ bulk units? View wholesale rates &rarr;
+                                <Lock className="w-3 h-3 text-[#F26A21]" />
+                                <span>Optical Store? Login to view wholesale rates &rarr;</span>
                               </button>
-                            ) : (
-                              <span className="text-xs text-emerald-700 font-bold mt-1 block">
-                                41% Gross Margin &bull; 18% GST ITC Claimable
-                              </span>
                             )}
                           </div>
 
@@ -748,16 +821,24 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                               suppressHydrationWarning
                               type="button"
                               onClick={() => {
+                                if (!isMerchant) {
+                                  setMerchantPromptOpen(true);
+                                  return;
+                                }
                                 setCheckoutItem({
                                   product: p,
                                   variantIndex: selectedVariants[p.id] || 0,
                                   mode: "bulk",
                                 });
                               }}
-                              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold transition-all shadow-sm active:scale-[0.98] group/bulk cursor-pointer"
+                              className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-white text-xs font-bold transition-all shadow-sm active:scale-[0.98] cursor-pointer ${
+                                isMerchant
+                                  ? "bg-[#F26A21] hover:bg-[#D95612] group/bulk"
+                                  : "bg-[#001738]/80 hover:bg-[#001738] border border-white/20"
+                              }`}
                             >
-                              <Store className="w-4 h-4 text-white" />
-                              <span>Bulk Purchase (50+)</span>
+                              {isMerchant ? <Store className="w-4 h-4 text-white" /> : <Lock className="w-4 h-4 text-orange-300" />}
+                              <span>{isMerchant ? "Bulk Purchase (50+)" : "Wholesale (50+)"}</span>
                               <ArrowRight className="w-3.5 h-3.5 group-hover/bulk:translate-x-1 transition-transform" />
                             </button>
 
@@ -941,14 +1022,16 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                         <div suppressHydrationWarning className="flex items-baseline justify-between">
                           <div>
                             <span className="text-[11px] font-bold text-slate-500 block">
-                              {procurementMode === "retail" ? "Single Unit Retail" : "Dispensary Rate (50+ MOQ)"}
+                              {isMerchant && procurementMode === "wholesale"
+                                ? "Dispensary Rate (50+ MOQ)"
+                                : "Single Unit Retail MRP"}
                             </span>
                             <div suppressHydrationWarning className="flex items-baseline gap-1 mt-0.5">
                               <span className="text-2xl font-black text-[#002050]">
                                 ₹
-                                {procurementMode === "retail"
-                                  ? activeVariant.mrp.toFixed(2)
-                                  : (activeVariant.wholesaleEstPrice || Math.round(activeVariant.mrp * 0.6)).toFixed(2)}
+                                {isMerchant && procurementMode === "wholesale"
+                                  ? (activeVariant.wholesaleEstPrice || Math.round(activeVariant.mrp * 0.6)).toFixed(2)
+                                  : activeVariant.mrp.toFixed(2)}
                               </span>
                               <span className="text-xs text-slate-500 font-medium">
                                 /{activeVariant.pack || "bottle"}
@@ -956,22 +1039,39 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                             </div>
                           </div>
 
-                          {procurementMode === "retail" ? (
+                          {isMerchant ? (
+                            procurementMode === "retail" ? (
+                              <button
+                                suppressHydrationWarning
+                                type="button"
+                                onClick={() => setProcurementMode("wholesale")}
+                                className="text-[11px] font-bold text-[#F26A21] hover:underline text-right leading-tight"
+                              >
+                                Bulk 50+ MOQ:
+                                <span className="block font-black text-[#002050]">
+                                  Save 40% &rarr;
+                                </span>
+                              </button>
+                            ) : (
+                              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">
+                                41% Margin (ITC OK)
+                              </span>
+                            )
+                          ) : (
                             <button
                               suppressHydrationWarning
                               type="button"
-                              onClick={() => setProcurementMode("wholesale")}
-                              className="text-[11px] font-bold text-[#F26A21] hover:underline text-right leading-tight"
+                              onClick={() => setMerchantPromptOpen(true)}
+                              className="text-[11px] font-bold text-[#F26A21] hover:underline text-right leading-tight inline-flex items-center gap-1 cursor-pointer"
                             >
-                              Bulk 50+ MOQ:
-                              <span className="block font-black text-[#002050]">
-                                Save 40% &rarr;
+                              <Lock className="w-3 h-3 text-[#F26A21]" />
+                              <span>
+                                Wholesale:
+                                <span className="block font-black text-[#002050]">
+                                  Login to view &rarr;
+                                </span>
                               </span>
                             </button>
-                          ) : (
-                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">
-                              41% Margin (ITC OK)
-                            </span>
                           )}
                         </div>
                       </div>
@@ -998,16 +1098,28 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                           suppressHydrationWarning
                           type="button"
                           onClick={() => {
+                            if (!isMerchant) {
+                              setMerchantPromptOpen(true);
+                              return;
+                            }
                             setCheckoutItem({
                               product: p,
                               variantIndex: selectedVariants[p.id] || 0,
                               mode: "bulk",
                             });
                           }}
-                          className="inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-[11px] font-bold transition-all shadow-xs active:scale-[0.98] group/bulk cursor-pointer"
+                          className={`inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full text-white text-[11px] font-bold transition-all shadow-xs active:scale-[0.98] cursor-pointer ${
+                            isMerchant
+                              ? "bg-[#F26A21] hover:bg-[#D95612] group/bulk"
+                              : "bg-[#001738]/80 hover:bg-[#001738]"
+                          }`}
                         >
-                          <Store className="w-3.5 h-3.5 text-white shrink-0" />
-                          <span>Bulk (50+)</span>
+                          {isMerchant ? (
+                            <Store className="w-3.5 h-3.5 text-white shrink-0" />
+                          ) : (
+                            <Lock className="w-3 h-3 text-orange-300 shrink-0" />
+                          )}
+                          <span>{isMerchant ? "Bulk (50+)" : "Wholesale"}</span>
                         </button>
                       </div>
 
@@ -1049,137 +1161,182 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
             </p>
           </div>
 
-          <div suppressHydrationWarning className="max-w-3xl mx-auto rounded-3xl bg-[#F8FAFD] p-6 sm:p-8">
-            <div suppressHydrationWarning className="space-y-5">
-              <div suppressHydrationWarning className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div suppressHydrationWarning>
-                  <label htmlFor="dispensary-volume-calc" className="text-xs font-bold text-[#002050] block">
-                    Select Monthly Dispensary Volume:
-                  </label>
-                  <span className="text-xs text-[#6B7A90]">
-                    Simulating LENZGLOW™ 100ml Daily Practice Spray (MRP Rs. 149)
+          {isMerchant ? (
+            <div suppressHydrationWarning className="max-w-3xl mx-auto rounded-3xl bg-[#F8FAFD] p-6 sm:p-8">
+              <div suppressHydrationWarning className="space-y-5">
+                <div suppressHydrationWarning className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div suppressHydrationWarning>
+                    <label htmlFor="dispensary-volume-calc" className="text-xs font-bold text-[#002050] block">
+                      Select Monthly Dispensary Volume:
+                    </label>
+                    <span className="text-xs text-[#6B7A90]">
+                      Simulating LENZGLOW™ 100ml Daily Practice Spray (MRP Rs. 149)
+                    </span>
+                  </div>
+                  <div suppressHydrationWarning className="text-2xl font-black text-[#F26A21]">
+                    {calcVolume} <span className="text-xs text-slate-500 font-bold">Bottles / Month</span>
+                  </div>
+                </div>
+
+                <input
+                  suppressHydrationWarning
+                  id="dispensary-volume-calc"
+                  type="range"
+                  min="50"
+                  max="1000"
+                  step="25"
+                  value={calcVolume}
+                  onChange={(e) => setCalcVolume(Number(e.target.value))}
+                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#F26A21]"
+                />
+
+                <div suppressHydrationWarning className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-slate-400 mr-1">
+                    Presets:
+                  </span>
+                  {[
+                    { label: "50 Units (Counter Starter)", val: 50 },
+                    { label: "100 Units (Practice Standard)", val: 100 },
+                    { label: "250 Units (High Turnover)", val: 250 },
+                    { label: "500 Units (Chain)", val: 500 },
+                  ].map((p) => (
+                    <button
+                      suppressHydrationWarning
+                      key={p.val}
+                      type="button"
+                      onClick={() => setCalcVolume(p.val)}
+                      className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                        calcVolume === p.val
+                          ? "bg-[#002050] text-white"
+                          : "bg-white text-[#44546C] hover:bg-slate-100"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div suppressHydrationWarning className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-6 pt-6">
+                <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
+                  <span className="text-xs font-bold text-slate-500 block">
+                    Wholesale Rate
+                  </span>
+                  <div className="text-xl font-black text-[#002050] mt-0.5">
+                    ₹{calculatedMetrics.wholesaleRate}
+                  </div>
+                  <span className="text-xs text-emerald-700 font-semibold block">
+                    vs MRP ₹{calculatedMetrics.unitMrp}
                   </span>
                 </div>
-                <div suppressHydrationWarning className="text-2xl font-black text-[#F26A21]">
-                  {calcVolume} <span className="text-xs text-slate-500 font-bold">Bottles / Month</span>
+
+                <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
+                  <span className="text-xs font-bold text-slate-500 block">
+                    Gross Margin
+                  </span>
+                  <div className="text-xl font-black text-emerald-600 mt-0.5">
+                    {calculatedMetrics.marginPercent}%
+                  </div>
+                  <span className="text-xs text-slate-500 block">
+                    Factory direct margin
+                  </span>
+                </div>
+
+                <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
+                  <span className="text-xs font-bold text-slate-500 block">
+                    Monthly Profit
+                  </span>
+                  <div className="text-xl font-black text-[#F26A21] mt-0.5">
+                    ₹{formatInr(calculatedMetrics.grossProfit)}
+                  </div>
+                  <span className="text-xs text-slate-500 block">
+                    Revenue: ₹{formatInr(calculatedMetrics.totalRevenue)}
+                  </span>
+                </div>
+
+                <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
+                  <span className="text-xs font-bold text-slate-500 block">
+                    18% GST ITC Credit
+                  </span>
+                  <div className="text-xl font-black text-blue-600 mt-0.5">
+                    ₹{formatInr(calculatedMetrics.gstItcSavings)}
+                  </div>
+                  <span className="text-xs text-slate-500 block">
+                    Claimable tax credit
+                  </span>
                 </div>
               </div>
 
-              <input
-                suppressHydrationWarning
-                id="dispensary-volume-calc"
-                type="range"
-                min="50"
-                max="1000"
-                step="25"
-                value={calcVolume}
-                onChange={(e) => setCalcVolume(Number(e.target.value))}
-                className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#F26A21]"
-              />
-
-              <div suppressHydrationWarning className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-400 mr-1">
-                  Presets:
+              <div suppressHydrationWarning className="mt-6 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span className="text-xs text-[#5E6E82]">
+                  Onboarding takes less than 3 minutes. Zero registration fees.
                 </span>
-                {[
-                  { label: "50 Units (Counter Starter)", val: 50 },
-                  { label: "100 Units (Practice Standard)", val: 100 },
-                  { label: "250 Units (High Turnover)", val: 250 },
-                  { label: "500 Units (Chain)", val: 500 },
-                ].map((p) => (
-                  <button
-                    suppressHydrationWarning
-                    key={p.val}
-                    type="button"
-                    onClick={() => setCalcVolume(p.val)}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
-                      calcVolume === p.val
-                        ? "bg-[#002050] text-white"
-                        : "bg-white text-[#44546C] hover:bg-slate-100"
-                    }`}
+                <div suppressHydrationWarning className="flex items-center gap-2.5 w-full sm:w-auto">
+                  <a
+                    href={`https://wa.me/919909934786?text=${encodeURIComponent(
+                      `Hello EYEOPSY! I am an active merchant inquiring about wholesale procurement of ${calcVolume} bottles of LENZGLOW. Please share official quotation and dispatch details.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-100 text-[#002050] font-bold text-xs"
                   >
-                    {p.label}
+                    <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>WhatsApp Quote</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (products.length > 0) {
+                        setCheckoutItem({
+                          product: products[0],
+                          variantIndex: 0,
+                          mode: "bulk",
+                        });
+                      }
+                    }}
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-xs transition-colors cursor-pointer"
+                  >
+                    <Store className="w-3.5 h-3.5" />
+                    <span>Bulk Order</span>
+                    <ArrowRight className="w-3 h-3" />
                   </button>
-                ))}
+                </div>
               </div>
             </div>
-
-            <div suppressHydrationWarning className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-6 pt-6">
-              <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
-                <span className="text-xs font-bold text-slate-500 block">
-                  Wholesale Rate
-                </span>
-                <div className="text-xl font-black text-[#002050] mt-0.5">
-                  ₹{calculatedMetrics.wholesaleRate}
-                </div>
-                <span className="text-xs text-emerald-700 font-semibold block">
-                  vs MRP ₹{calculatedMetrics.unitMrp}
-                </span>
+          ) : (
+            <div className="max-w-2xl mx-auto p-8 sm:p-10 rounded-3xl bg-[#001738] text-white text-center space-y-4 shadow-xl border border-white/10">
+              <div className="w-14 h-14 rounded-2xl bg-[#F26A21]/20 text-[#FFA372] flex items-center justify-center mx-auto shadow-inner">
+                <Lock className="w-7 h-7" />
               </div>
-
-              <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
-                <span className="text-xs font-bold text-slate-500 block">
-                  Gross Margin
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#FFA372] block">
+                  Restricted Optical B2B Feature
                 </span>
-                <div className="text-xl font-black text-emerald-600 mt-0.5">
-                  {calculatedMetrics.marginPercent}%
-                </div>
-                <span className="text-xs text-slate-500 block">
-                  Factory direct margin
-                </span>
+                <h3 className="text-2xl font-black text-white mt-1">
+                  Dispensary Margin &amp; Wholesale ROI Calculator
+                </h3>
               </div>
-
-              <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
-                <span className="text-xs font-bold text-slate-500 block">
-                  Monthly Profit
-                </span>
-                <div className="text-xl font-black text-[#F26A21] mt-0.5">
-                  ₹{formatInr(calculatedMetrics.grossProfit)}
-                </div>
-                <span className="text-xs text-slate-500 block">
-                  Revenue: ₹{formatInr(calculatedMetrics.totalRevenue)}
-                </span>
-              </div>
-
-              <div suppressHydrationWarning className="p-3.5 rounded-xl bg-white">
-                <span className="text-xs font-bold text-slate-500 block">
-                  18% GST ITC Credit
-                </span>
-                <div className="text-xl font-black text-blue-600 mt-0.5">
-                  ₹{formatInr(calculatedMetrics.gstItcSavings)}
-                </div>
-                <span className="text-xs text-slate-500 block">
-                  Claimable tax credit
-                </span>
-              </div>
-            </div>
-
-            <div suppressHydrationWarning className="mt-6 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <span className="text-xs text-[#5E6E82]">
-                Onboarding takes less than 3 minutes. Zero registration fees.
-              </span>
-              <div suppressHydrationWarning className="flex items-center gap-2.5 w-full sm:w-auto">
-                <a
-                  href={`https://wa.me/919909934786?text=${encodeURIComponent(
-                    `Hello EYEOPSY! I am interested in wholesale procurement of ${calcVolume} bottles of LENZGLOW. Please share official quotation and dispatch details.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-100 text-[#002050] font-bold text-xs"
+              <p className="text-xs sm:text-sm text-white/70 max-w-md mx-auto leading-relaxed">
+                Wholesale tiered rate formulas and optical dispensary margins are exclusive to registered eye care clinics, optical retail showrooms, and optometrists.
+              </p>
+              <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Link
+                  href="/login?redirect=/products"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold transition-all shadow-md active:scale-[0.98]"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>WhatsApp Quote</span>
-                </a>
+                  <Store className="w-4 h-4" />
+                  <span>Sign In to Unlock Wholesale Rates</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
                 <Link
                   href="/merchant/signup"
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-xs transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors border border-white/15"
                 >
-                  <span>Register Store</span>
-                  <ArrowRight className="w-3 h-3" />
+                  <span>Register Optical Practice</span>
                 </Link>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -1539,40 +1696,71 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 {/* Tab 4: Wholesale Tiers Schedule */}
                 {inspectTab === "wholesale" && (
                   <div suppressHydrationWarning className="space-y-3.5 text-xs text-[#44546C] leading-relaxed">
-                    <p>
-                      Official wholesale rate tiers for registered optical dispensaries and optometric clinics:
-                    </p>
+                    {isMerchant ? (
+                      <>
+                        <p>
+                          Official wholesale rate tiers for registered optical dispensaries and optometric clinics:
+                        </p>
 
-                    <div suppressHydrationWarning className="overflow-hidden rounded-xl">
-                      <table suppressHydrationWarning className="w-full text-left" data-ui="tiers-table">
-                        <thead className="bg-[#002050] text-white text-xs font-bold">
-                          <tr>
-                            <th className="p-2.5">Order MOQ</th>
-                            <th className="p-2.5">Unit Rate</th>
-                            <th className="p-2.5">Margin</th>
-                          </tr>
-                        </thead>
-                        <tbody data-ui="tiers-tbody" className="divide-y divide-[#E4E8EF] text-xs">
-                          {(
-                            inspectProduct.wholesaleTiers || [
-                              { minQty: 50, unitPrice: 88, marginPercent: 41 },
-                              { minQty: 100, unitPrice: 79, marginPercent: 47 },
-                              { minQty: 250, unitPrice: 69, marginPercent: 54 },
-                            ]
-                          ).map((tier, idx) => (
-                            <tr key={idx} className={idx % 2 === 1 ? "bg-slate-50" : ""}>
-                              <td className="p-2.5 font-bold text-[#002050]">{tier.minQty}+ Units</td>
-                              <td className="p-2.5 font-bold text-[#F26A21]">₹{tier.unitPrice.toFixed(2)}</td>
-                              <td className="p-2.5 text-emerald-700 font-bold">{tier.marginPercent || 40}% Profit</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                        <div suppressHydrationWarning className="overflow-hidden rounded-xl">
+                          <table suppressHydrationWarning className="w-full text-left" data-ui="tiers-table">
+                            <thead className="bg-[#002050] text-white text-xs font-bold">
+                              <tr>
+                                <th className="p-2.5">Order MOQ</th>
+                                <th className="p-2.5">Unit Rate</th>
+                                <th className="p-2.5">Margin</th>
+                              </tr>
+                            </thead>
+                            <tbody data-ui="tiers-tbody" className="divide-y divide-[#E4E8EF] text-xs">
+                              {(
+                                inspectProduct.wholesaleTiers || [
+                                  { minQty: 50, unitPrice: 88, marginPercent: 41 },
+                                  { minQty: 100, unitPrice: 79, marginPercent: 47 },
+                                  { minQty: 250, unitPrice: 69, marginPercent: 54 },
+                                ]
+                              ).map((tier, idx) => (
+                                <tr key={idx} className={idx % 2 === 1 ? "bg-slate-50" : ""}>
+                                  <td className="p-2.5 font-bold text-[#002050]">{tier.minQty}+ Units</td>
+                                  <td className="p-2.5 font-bold text-[#F26A21]">₹{tier.unitPrice.toFixed(2)}</td>
+                                  <td className="p-2.5 text-emerald-700 font-bold">{tier.marginPercent || 40}% Profit</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
 
-                    <div className="p-3 rounded-xl bg-blue-50 text-blue-900 text-xs">
-                      All bulk orders include 18% GST itemized tax invoices with valid HSN codes for instant input credit.
-                    </div>
+                        <div className="p-3 rounded-xl bg-blue-50 text-blue-900 text-xs">
+                          All bulk orders include 18% GST itemized tax invoices with valid HSN codes for instant input credit.
+                        </div>
+                      </>
+                    ) : (
+                      <div className="p-5 rounded-2xl bg-orange-50/80 border border-orange-200 text-center space-y-3">
+                        <div className="w-10 h-10 rounded-xl bg-[#F26A21]/15 text-[#F26A21] flex items-center justify-center mx-auto">
+                          <Lock className="w-5 h-5" />
+                        </div>
+                        <h4 className="font-bold text-sm text-[#002050]">
+                          Wholesale Rate Tiers Restricted
+                        </h4>
+                        <p className="text-xs text-[#5E6E82] max-w-sm mx-auto leading-relaxed">
+                          Volume pricing schedules (50+, 100+, 250+ units) and HSN tax invoice rates are restricted to registered optical dispensaries and optometry clinics.
+                        </p>
+                        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+                          <Link
+                            href="/login?redirect=/products"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-xs font-bold transition-colors"
+                          >
+                            <Store className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Sign In as Merchant</span>
+                          </Link>
+                          <Link
+                            href="/merchant/signup"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-[#E4E8EF] text-[#002050] text-xs font-bold transition-colors"
+                          >
+                            <span>Register Practice</span>
+                          </Link>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -1608,6 +1796,10 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 <button
                   type="button"
                   onClick={() => {
+                    if (!isMerchant) {
+                      setMerchantPromptOpen(true);
+                      return;
+                    }
                     const item = inspectProduct;
                     const vIdx = selectedVariants[item.id] || 0;
                     setInspectProduct(null);
@@ -1617,10 +1809,18 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                       mode: "bulk",
                     });
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#002050] hover:bg-[#003882] text-white font-bold text-xs transition-all cursor-pointer shadow-sm active:scale-[0.98]"
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm active:scale-[0.98] ${
+                    isMerchant
+                      ? "bg-[#002050] hover:bg-[#003882] text-white"
+                      : "bg-slate-100 hover:bg-slate-200 text-[#002050] border border-[#E4E8EF]"
+                  }`}
                 >
-                  <Building2 className="w-4 h-4 text-emerald-400" />
-                  <span>Bulk Purchase (50+)</span>
+                  {isMerchant ? (
+                    <Building2 className="w-4 h-4 text-emerald-400" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-[#F26A21]" />
+                  )}
+                  <span>{isMerchant ? "Bulk Purchase (50+)" : "Wholesale (50+)"}</span>
                 </button>
 
                 <Link
@@ -1632,6 +1832,83 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Merchant Access Locked Prompt Modal */}
+      {merchantPromptOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div onClick={() => setMerchantPromptOpen(false)} className="fixed inset-0" aria-hidden="true" />
+          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-[#E4E8EF] overflow-hidden z-10 p-6 text-center space-y-4">
+            <button
+              onClick={() => setMerchantPromptOpen(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#002050] transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="w-14 h-14 rounded-2xl bg-orange-50 text-[#F26A21] flex items-center justify-center mx-auto shadow-inner">
+              <Lock className="w-7 h-7" />
+            </div>
+
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#F26A21] bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200">
+                Merchant Sign In Required
+              </span>
+              <h3 className="text-xl font-black text-[#002050] mt-2.5">
+                Dispensary Wholesale Access
+              </h3>
+              <p className="text-xs text-[#5E6E82] mt-1.5 leading-relaxed">
+                To protect retail pricing integrity for optical shops, EYEOPSY wholesale prices (50+ bulk units) and HSN tax invoice rates are visible only to verified optical retailers, eye care clinics, and optometrists.
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#FAFBFD] border border-[#E4E8EF] text-left text-xs space-y-2 text-[#002050]">
+              <div className="flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Tiered wholesale rate cards (up to 54% profit margin)</span>
+              </div>
+              <div className="flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>18% GST Input Tax Credit itemized tax invoices</span>
+              </div>
+              <div className="flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Consignment carton tracking &amp; priority lab dispatch</span>
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <Link
+                href="/login?redirect=/products"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#002050] hover:bg-[#002F6C] text-white text-xs font-bold transition-all shadow-md active:scale-[0.99]"
+              >
+                <Store className="w-4 h-4 text-emerald-400" />
+                <span>Sign In as Merchant to Unlock Prices</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+
+              <Link
+                href="/merchant/signup"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full bg-white hover:bg-slate-50 border border-[#E4E8EF] text-[#002050] text-xs font-bold transition-colors"
+              >
+                <span>Register New Optical Practice</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setMerchantPromptOpen(false)}
+                className="text-xs text-[#8A99AD] hover:text-[#002050] font-medium pt-1"
+              >
+                Continue browsing as Single Buyer (Retail MRP)
+              </button>
             </div>
           </div>
         </div>

@@ -5,10 +5,13 @@ import Razorpay from "razorpay";
 import { connectToDatabase } from "@/server/lib/db";
 import { Order } from "@/server/models/Order";
 import { Product } from "@/server/models/Product";
+import { User } from "@/server/models/User";
+import { Merchant } from "@/server/models/Merchant";
+import { getServerSession } from "@/server/lib/auth";
 import { generateRetailOrderNumber } from "@/server/lib/counter";
 import { logAudit } from "@/server/lib/audit";
 import { sendEmail } from "@/server/lib/email";
-import { withApiErrors } from "@/server/lib/errors";
+import { withApiErrors, AppError } from "@/server/lib/errors";
 
 const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
@@ -163,6 +166,26 @@ export const POST = withApiErrors(async (req: NextRequest) => {
   await connectToDatabase();
 
   const isBulk = validated.orderMode === "bulk";
+
+  // Enforce merchant authentication for wholesale bulk orders
+  let authenticatedMerchantId: mongoose.Types.ObjectId | undefined = undefined;
+  let isMerchantUser = false;
+  const session = await getServerSession();
+  if (session) {
+    const user = await User.findById(session.userId);
+    if (user && (user.role === "merchant" || user.role === "admin")) {
+      isMerchantUser = true;
+      const merchant = await Merchant.findOne({ userId: user._id });
+      if (merchant) authenticatedMerchantId = merchant._id as mongoose.Types.ObjectId;
+    }
+  }
+
+  if (isBulk && !isMerchantUser) {
+    throw new AppError(
+      "Wholesale bulk purchasing requires a verified optical merchant account. Please sign in as a merchant to unlock wholesale rates.",
+      403
+    );
+  }
   let resolvedProductId: mongoose.Types.ObjectId = new mongoose.Types.ObjectId();
   let resolvedName = validated.productName || "LENZGLOW™ Spectacle Lens Cleaner";
   let resolvedLabel = validated.variantLabel || "Standard Unit";
@@ -256,6 +279,7 @@ export const POST = withApiErrors(async (req: NextRequest) => {
 
   const order = await Order.create({
     orderNo,
+    merchantId: authenticatedMerchantId,
     orderType: isBulk ? "wholesale" : "retail",
     customer: {
       name: validated.customer.name,

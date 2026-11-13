@@ -167,6 +167,69 @@ describe("Retail & Bulk Checkout Capabilities", () => {
       expect(initialStatus.paymentStatus).toBe("unpaid");
       expect(initialStatus.status).toBe("pending_payment");
     });
+
+    it("restricts wholesale pricing visibility to authenticated merchants only", () => {
+      interface PriceResolutionParams {
+        mrp: number;
+        wholesaleRate: number;
+        isMerchant: boolean;
+        mode: "single" | "bulk";
+      }
+
+      function resolveDisplayPrice(params: PriceResolutionParams) {
+        if (!params.isMerchant) {
+          // Single product buyer / guest: ALWAYS retail MRP, wholesale hidden!
+          return {
+            displayPrice: params.mrp,
+            wholesaleVisible: false,
+          };
+        }
+        return {
+          displayPrice: params.mode === "bulk" ? params.wholesaleRate : params.mrp,
+          wholesaleVisible: true,
+        };
+      }
+
+      // Guest / Single buyer
+      const guestResult = resolveDisplayPrice({
+        mrp: 149,
+        wholesaleRate: 88,
+        isMerchant: false,
+        mode: "single",
+      });
+      expect(guestResult.displayPrice).toBe(149);
+      expect(guestResult.wholesaleVisible).toBe(false);
+
+      // Guest attempting bulk mode without merchant login
+      const guestBulkAttempt = resolveDisplayPrice({
+        mrp: 149,
+        wholesaleRate: 88,
+        isMerchant: false,
+        mode: "bulk",
+      });
+      expect(guestBulkAttempt.displayPrice).toBe(149);
+      expect(guestBulkAttempt.wholesaleVisible).toBe(false);
+
+      // Authenticated Merchant in single mode
+      const merchantSingle = resolveDisplayPrice({
+        mrp: 149,
+        wholesaleRate: 88,
+        isMerchant: true,
+        mode: "single",
+      });
+      expect(merchantSingle.displayPrice).toBe(149);
+      expect(merchantSingle.wholesaleVisible).toBe(true);
+
+      // Authenticated Merchant in bulk mode
+      const merchantBulk = resolveDisplayPrice({
+        mrp: 149,
+        wholesaleRate: 88,
+        isMerchant: true,
+        mode: "bulk",
+      });
+      expect(merchantBulk.displayPrice).toBe(88);
+      expect(merchantBulk.wholesaleVisible).toBe(true);
+    });
   });
 });
 

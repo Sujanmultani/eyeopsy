@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useMerchantAuth } from "@/lib/useMerchantAuth";
 import {
   X,
   ShoppingBag,
@@ -139,13 +140,15 @@ export function RetailCheckoutModal({
   initialVariantIndex = 0,
   initialMode = "single",
 }: RetailCheckoutModalProps) {
+  // Merchant authentication state
+  const { isMerchant, user } = useMerchantAuth();
+
   // 2 Options: "single" product buy OR "bulk" purchase
-  const [buyMode, setBuyMode] = useState<"single" | "bulk">(initialMode);
+  // Wholesale bulk purchasing is strictly restricted to authenticated merchants
+  const [buyMode, setBuyMode] = useState<"single" | "bulk">("single");
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(initialVariantIndex);
-  const [qty, setQty] = useState(initialMode === "bulk" ? 50 : 1);
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">(
-    initialMode === "bulk" ? "online" : "cod"
-  );
+  const [qty, setQty] = useState(1);
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -169,15 +172,34 @@ export function RetailCheckoutModal({
     if (initialVariantIndex !== undefined) {
       setSelectedVariantIndex(initialVariantIndex);
     }
-    const mode = initialMode || "single";
+    const mode = (isMerchant && initialMode === "bulk") ? "bulk" : "single";
     setBuyMode(mode);
     setQty(mode === "bulk" ? 50 : 1);
     setPaymentMethod(mode === "bulk" ? "online" : "cod");
     setErrorMessage(null);
     setConfirmedOrder(null);
-  }, [product, initialVariantIndex, initialMode, isOpen]);
+  }, [product, initialVariantIndex, initialMode, isOpen, isMerchant]);
+
+  // Pre-fill merchant credentials if authenticated
+  useEffect(() => {
+    if (isMerchant && user) {
+      setFormData((prev) => ({
+        ...prev,
+        businessName: prev.businessName || user.merchant?.businessName || "",
+        email: prev.email || user.email || "",
+        phone: prev.phone || user.mobile || "",
+      }));
+    }
+  }, [isMerchant, user]);
 
   const handleModeChange = (mode: "single" | "bulk") => {
+    if (mode === "bulk" && !isMerchant) {
+      setErrorMessage(
+        "Wholesale bulk purchasing (50+ units) requires a verified optical merchant account. Please sign in as a merchant or register your practice to unlock wholesale rates."
+      );
+      return;
+    }
+    setErrorMessage(null);
     setBuyMode(mode);
     if (mode === "bulk") {
       if (qty < 50) setQty(50);
@@ -210,14 +232,13 @@ export function RetailCheckoutModal({
       sprayCount: "650+ Sprays",
     };
 
-  const isBulk = buyMode === "bulk";
+  // Wholesale bulk pricing is active ONLY when buyer is verified merchant and in bulk mode
+  const isBulk = buyMode === "bulk" && isMerchant;
 
   const singleUnitPrice = activeVariant.retailPrice || activeVariant.mrp || 149;
-  const bulkUnitPrice = calculateWholesaleRate(
-    activeVariant.mrp,
-    qty,
-    activeVariant.label
-  );
+  const bulkUnitPrice = isMerchant
+    ? calculateWholesaleRate(activeVariant.mrp, qty, activeVariant.label)
+    : singleUnitPrice;
   const unitPrice = isBulk ? bulkUnitPrice : singleUnitPrice;
 
   const subtotal = unitPrice * qty;
@@ -283,6 +304,10 @@ export function RetailCheckoutModal({
     }
     if (!/^\d{6}$/.test(formData.pin.trim())) {
       setErrorMessage("Please enter a valid 6-digit postal PIN code.");
+      return;
+    }
+    if (buyMode === "bulk" && !isMerchant) {
+      setErrorMessage("Wholesale bulk purchases (50+ units) require a verified optical merchant account. Please sign in as a merchant.");
       return;
     }
     if (isBulk && qty < 50) {
@@ -629,24 +654,44 @@ export function RetailCheckoutModal({
                     type="button"
                     onClick={() => handleModeChange("bulk")}
                     className={`flex items-center gap-2.5 p-3 rounded-xl text-xs font-bold transition-all text-left ${
-                      buyMode === "bulk"
+                      buyMode === "bulk" && isMerchant
                         ? "bg-[#F26A21] text-white shadow-md ring-1 ring-[#F26A21]"
+                        : !isMerchant
+                        ? "text-[#44546C] hover:text-[#002050] hover:bg-white/70 opacity-80"
                         : "text-[#44546C] hover:text-[#002050] hover:bg-white/70"
                     }`}
                   >
                     <div
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                        buyMode === "bulk" ? "bg-white/20 text-white" : "bg-[#F26A21]/10 text-[#F26A21]"
+                        buyMode === "bulk" && isMerchant
+                          ? "bg-white/20 text-white"
+                          : "bg-[#F26A21]/10 text-[#F26A21]"
                       }`}
                     >
-                      <Store className="w-4 h-4" />
+                      {isMerchant ? <Store className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                     </div>
                     <div>
-                      <span className="block font-black leading-tight">2. Bulk Purchase</span>
-                      <span className="text-[10px] font-normal opacity-80">50+ Wholesale &bull; Tiers</span>
+                      <span className="block font-black leading-tight">
+                        {isMerchant ? "2. Bulk Purchase" : "2. Bulk Purchase (Merchant)"}
+                      </span>
+                      <span className="text-[10px] font-normal opacity-80">
+                        {isMerchant ? "50+ Wholesale &bull; Tiers" : "🔒 Sign In to Unlock"}
+                      </span>
                     </div>
                   </button>
                 </div>
+
+                {!isMerchant && (
+                  <p className="text-[11px] text-[#5E6E82] mt-2 flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5 text-[#F26A21] shrink-0" />
+                    <span>
+                      Wholesale pricing (50+ units) is restricted to verified optical stores.{" "}
+                      <Link href="/login" className="text-[#F26A21] font-bold hover:underline">
+                        Sign In as Merchant &rarr;
+                      </Link>
+                    </span>
+                  </p>
+                )}
               </div>
 
               {/* Bulk Purchase Benefit Banner (When in Bulk Mode) */}
