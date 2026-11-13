@@ -5,7 +5,7 @@ export type PaymentStatus = "created" | "captured" | "failed" | "refunded";
 
 export interface IPayment extends Document {
   orderId: mongoose.Types.ObjectId;
-  merchantId: mongoose.Types.ObjectId;
+  merchantId?: mongoose.Types.ObjectId;
   provider: "razorpay";
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
@@ -33,7 +33,7 @@ const PaymentSchema = new Schema<IPayment>(
     merchantId: {
       type: Schema.Types.ObjectId,
       ref: "Merchant",
-      required: true,
+      required: false,
       index: true,
     },
     provider: {

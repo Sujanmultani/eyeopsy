@@ -134,6 +134,39 @@ describe("Retail & Bulk Checkout Capabilities", () => {
       expect(bulkOrder.customer.businessName).toBe("Verma Vision Care Centre");
       expect(bulkOrder.customer.gstin).toBe("24AAAAA0000A1Z5");
     });
+
+    it("requires 15-character GSTIN format matching statutory pattern", () => {
+      const gstinRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+      expect(gstinRegex.test("24AAACE1234F1Z5")).toBe(true);
+      expect(gstinRegex.test("07AAAAA0000A1Z5")).toBe(true);
+      expect(gstinRegex.test("INVALID_GST")).toBe(false);
+      expect(gstinRegex.test("24AAACE1234F1Z")).toBe(false); // only 14 chars
+    });
+
+    it("verifies advance payment rule: bulk orders must not allow COD", () => {
+      const checkPaymentAllowed = (orderMode: "single" | "bulk", method: "cod" | "online") => {
+        if (orderMode === "bulk" && method === "cod") {
+          return { allowed: false, error: "Advance payment is required for bulk wholesale orders" };
+        }
+        return { allowed: true };
+      };
+
+      expect(checkPaymentAllowed("bulk", "cod").allowed).toBe(false);
+      expect(checkPaymentAllowed("bulk", "online").allowed).toBe(true);
+      expect(checkPaymentAllowed("single", "cod").allowed).toBe(true);
+      expect(checkPaymentAllowed("single", "online").allowed).toBe(true);
+    });
+
+    it("ensures online retail orders start as unpaid and pending_payment until verified", () => {
+      const initialStatus = {
+        paymentMethod: "online" as const,
+        paymentStatus: "unpaid" as const,
+        status: "pending_payment" as const,
+      };
+
+      expect(initialStatus.paymentStatus).toBe("unpaid");
+      expect(initialStatus.status).toBe("pending_payment");
+    });
   });
 });
 

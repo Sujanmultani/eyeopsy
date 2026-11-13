@@ -27,6 +27,7 @@ import {
   Building2,
   BadgePercent,
   Receipt,
+  MessageCircle,
 } from "lucide-react";
 
 export interface CheckoutVariant {
@@ -118,6 +119,19 @@ function calculateWholesaleRate(
   return 88;
 }
 
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window !== "undefined" && (window as unknown as { Razorpay?: unknown }).Razorpay) {
+      return resolve(true);
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export function RetailCheckoutModal({
   isOpen,
   onClose,
@@ -129,7 +143,9 @@ export function RetailCheckoutModal({
   const [buyMode, setBuyMode] = useState<"single" | "bulk">(initialMode);
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(initialVariantIndex);
   const [qty, setQty] = useState(initialMode === "bulk" ? 50 : 1);
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">(
+    initialMode === "bulk" ? "online" : "cod"
+  );
 
   const [formData, setFormData] = useState({
     name: "",
@@ -138,6 +154,7 @@ export function RetailCheckoutModal({
     businessName: "",
     gstin: "",
     line1: "",
+    landmark: "",
     city: "",
     state: "Gujarat",
     pin: "",
@@ -152,11 +169,23 @@ export function RetailCheckoutModal({
     if (initialVariantIndex !== undefined) {
       setSelectedVariantIndex(initialVariantIndex);
     }
-    setBuyMode(initialMode || "single");
-    setQty(initialMode === "bulk" ? 50 : 1);
+    const mode = initialMode || "single";
+    setBuyMode(mode);
+    setQty(mode === "bulk" ? 50 : 1);
+    setPaymentMethod(mode === "bulk" ? "online" : "cod");
     setErrorMessage(null);
     setConfirmedOrder(null);
   }, [product, initialVariantIndex, initialMode, isOpen]);
+
+  const handleModeChange = (mode: "single" | "bulk") => {
+    setBuyMode(mode);
+    if (mode === "bulk") {
+      if (qty < 50) setQty(50);
+      setPaymentMethod("online"); // Enforce advance prepaid payment for wholesale bulk per Section 4.1
+    } else {
+      if (qty >= 50) setQty(1);
+    }
+  };
 
   // Prevent background scrolling when open
   useEffect(() => {
@@ -235,6 +264,15 @@ export function RetailCheckoutModal({
       setErrorMessage("Please enter your Optical Store / Dispensary / Practice Name.");
       return;
     }
+    if (
+      formData.gstin.trim() &&
+      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(
+        formData.gstin.trim().toUpperCase()
+      )
+    ) {
+      setErrorMessage("Please enter a valid 15-character GSTIN (e.g. 24AAAAA0000A1Z5) or leave it empty.");
+      return;
+    }
     if (formData.line1.trim().length < 4) {
       setErrorMessage("Please enter your detailed delivery street address / flat number.");
       return;
@@ -249,6 +287,10 @@ export function RetailCheckoutModal({
     }
     if (isBulk && qty < 50) {
       setErrorMessage("Minimum order quantity for Bulk Purchase is 50 bottles.");
+      return;
+    }
+    if (isBulk && paymentMethod === "cod") {
+      setErrorMessage("Advance payment is required for bulk wholesale consignments per Section 4.1 of the Merchant Terms.");
       return;
     }
 
@@ -274,6 +316,7 @@ export function RetailCheckoutModal({
           },
           shippingAddress: {
             line1: formData.line1.trim(),
+            landmark: formData.landmark.trim() || undefined,
             city: formData.city.trim(),
             state: formData.state.trim(),
             pin: formData.pin.trim(),
@@ -286,6 +329,69 @@ export function RetailCheckoutModal({
 
       if (!res.ok) {
         throw new Error(data.error || "Failed to place order. Please try again.");
+      }
+
+      // If online payment with Razorpay Order returned, trigger Razorpay modal
+      if (paymentMethod === "online" && data.razorpayOrder) {
+        const loaded = await loadRazorpayScript();
+        if (loaded && typeof window !== "undefined" && (window as any).Razorpay) {
+          const options = {
+            key: data.razorpayOrder.key,
+            amount: data.razorpayOrder.amount,
+            currency: data.razorpayOrder.currency,
+            name: "EYEOPSY",
+            description: `${activeVariant.label} (Qty: ${qty})`,
+            image: "/images/eyeopsy-logo.png",
+            order_id: data.razorpayOrder.id,
+            handler: async function (response: any) {
+              try {
+                const verifyRes = await fetch("/api/orders/retail/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    orderId: data.order.id,
+                    razorpayOrderId: response.razorpay_order_id,
+                    razorpayPaymentId: response.razorpay_payment_id,
+                    razorpaySignature: response.razorpay_signature,
+                  }),
+                });
+                const verifyData = await verifyRes.json();
+                if (verifyRes.ok) {
+                  setConfirmedOrder({
+                    ...data.order,
+                    status: "confirmed",
+                    paymentStatus: "paid",
+                  });
+                } else {
+                  setErrorMessage(
+                    "Payment verification failed: " +
+                      (verifyData.error || "Please contact support.")
+                  );
+                }
+              } catch (verifyErr) {
+                console.error("Verification error:", verifyErr);
+                setConfirmedOrder(data.order);
+              }
+            },
+            prefill: {
+              name: formData.name,
+              email: formData.email,
+              contact: formData.phone,
+            },
+            theme: {
+              color: "#002050",
+            },
+            modal: {
+              ondismiss: function () {
+                setConfirmedOrder(data.order);
+              },
+            },
+          };
+
+          const rzp = new (window as any).Razorpay(options);
+          rzp.open();
+          return;
+        }
       }
 
       setConfirmedOrder(data.order);
@@ -382,13 +488,21 @@ export function RetailCheckoutModal({
                   </div>
                   <div className="sm:text-right">
                     <span className="text-[11px] text-[#6B7A90] uppercase tracking-wider font-semibold block">
-                      Order Channel &amp; Payment
+                      Payment Status
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      {confirmedOrder.paymentMethod === "cod"
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+                        confirmedOrder.paymentStatus === "paid"
+                          ? "text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200"
+                          : "text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200"
+                      }`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                      {confirmedOrder.paymentStatus === "paid"
+                        ? "Prepaid Online (Verified)"
+                        : confirmedOrder.paymentMethod === "cod"
                         ? `Cash on Delivery (₹${confirmedOrder.grandTotal} upon arrival)`
-                        : "Prepaid Online (Verified)"}
+                        : "Payment Pending"}
                     </span>
                   </div>
                 </div>
@@ -415,7 +529,11 @@ export function RetailCheckoutModal({
                       <p className="font-bold text-[#002050]">{confirmedOrder.customer.businessName}</p>
                     )}
                     <p className="text-[#002050] font-medium leading-relaxed">
-                      {confirmedOrder.shippingAddress?.line1}, {confirmedOrder.shippingAddress?.city},{" "}
+                      {confirmedOrder.shippingAddress?.line1}
+                      {confirmedOrder.shippingAddress?.landmark
+                        ? `, Landmark: ${confirmedOrder.shippingAddress.landmark}`
+                        : ""}
+                      , {confirmedOrder.shippingAddress?.city},{" "}
                       {confirmedOrder.shippingAddress?.state} - {confirmedOrder.shippingAddress?.pin}
                     </p>
                     <p className="text-[#5E6E82] mt-0.5">Phone: +91 {confirmedOrder.customer?.phone}</p>
@@ -436,6 +554,18 @@ export function RetailCheckoutModal({
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <a
+                  href={`https://wa.me/919909934786?text=${encodeURIComponent(
+                    `Hello EYEOPSY! I have placed order #${confirmedOrder.orderNo} for ${confirmedOrder.productName} (${confirmedOrder.qty} units). Please confirm.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Confirm on WhatsApp</span>
+                </a>
+
                 <button
                   type="button"
                   onClick={handlePrintReceipt}
@@ -474,10 +604,7 @@ export function RetailCheckoutModal({
                   {/* Option 1: Single Product Buy */}
                   <button
                     type="button"
-                    onClick={() => {
-                      setBuyMode("single");
-                      if (qty >= 50) setQty(1);
-                    }}
+                    onClick={() => handleModeChange("single")}
                     className={`flex items-center gap-2.5 p-3 rounded-xl text-xs font-bold transition-all text-left ${
                       buyMode === "single"
                         ? "bg-[#002050] text-white shadow-md ring-1 ring-[#002050]"
@@ -500,10 +627,7 @@ export function RetailCheckoutModal({
                   {/* Option 2: Bulk Purchase */}
                   <button
                     type="button"
-                    onClick={() => {
-                      setBuyMode("bulk");
-                      if (qty < 50) setQty(50);
-                    }}
+                    onClick={() => handleModeChange("bulk")}
                     className={`flex items-center gap-2.5 p-3 rounded-xl text-xs font-bold transition-all text-left ${
                       buyMode === "bulk"
                         ? "bg-[#F26A21] text-white shadow-md ring-1 ring-[#F26A21]"
@@ -802,7 +926,7 @@ export function RetailCheckoutModal({
                 <div className="space-y-3">
                   <div>
                     <label className="text-[11px] font-semibold text-[#5E6E82] block mb-1">
-                      Flat / Shop No., Building, Street &amp; Landmark *
+                      Flat / Shop No., Building &amp; Street Address *
                     </label>
                     <input
                       type="text"
@@ -810,6 +934,20 @@ export function RetailCheckoutModal({
                       required
                       placeholder="Shop #12, Market Complex, Station Road"
                       value={formData.line1}
+                      onChange={handleInputChange}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E8EF] bg-[#FAFBFD] text-xs font-medium text-[#002050] placeholder-[#8A99AD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002050]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-semibold text-[#5E6E82] block mb-1">
+                      Landmark / Area (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      name="landmark"
+                      placeholder="e.g. Near City Hospital / Opp. Metro Station"
+                      value={formData.landmark}
                       onChange={handleInputChange}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E8EF] bg-[#FAFBFD] text-xs font-medium text-[#002050] placeholder-[#8A99AD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002050]/20"
                     />
@@ -877,19 +1015,26 @@ export function RetailCheckoutModal({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
-                    onClick={() => setPaymentMethod("cod")}
-                    className={`relative p-3.5 rounded-2xl border cursor-pointer flex items-start gap-3 transition-all ${
-                      paymentMethod === "cod"
-                        ? "bg-white border-[#002050] ring-2 ring-[#002050]/20 shadow-xs"
-                        : "bg-[#FAFBFD] border-[#E4E8EF] hover:bg-white text-[#5E6E82]"
+                    onClick={() => {
+                      if (!isBulk) setPaymentMethod("cod");
+                    }}
+                    className={`relative p-3.5 rounded-2xl border flex items-start gap-3 transition-all ${
+                      isBulk
+                        ? "opacity-50 cursor-not-allowed bg-slate-50 border-[#E4E8EF]"
+                        : paymentMethod === "cod"
+                        ? "bg-white border-[#002050] ring-2 ring-[#002050]/20 shadow-xs cursor-pointer"
+                        : "bg-[#FAFBFD] border-[#E4E8EF] hover:bg-white text-[#5E6E82] cursor-pointer"
                     }`}
                   >
                     <input
                       type="radio"
                       name="paymentMethod"
                       value="cod"
+                      disabled={isBulk}
                       checked={paymentMethod === "cod"}
-                      onChange={() => setPaymentMethod("cod")}
+                      onChange={() => {
+                        if (!isBulk) setPaymentMethod("cod");
+                      }}
                       className="mt-0.5 accent-[#002050]"
                     />
                     <div>
@@ -898,13 +1043,19 @@ export function RetailCheckoutModal({
                         <span className="text-xs font-bold text-[#002050]">
                           Cash on Delivery (COD)
                         </span>
-                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200">
-                          Popular
-                        </span>
+                        {isBulk ? (
+                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded-full border border-amber-200">
+                            Retail Only
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200">
+                            Available
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-[#5E6E82] mt-1 leading-snug">
                         {isBulk
-                          ? "Pay cash or scan UPI upon courier cargo delivery. Zero advance deposit."
+                          ? "Unavailable for wholesale orders. Section 4.1 requires 100% advance payment."
                           : "Pay cash or scan UPI directly to courier upon arrival. Zero advance fee."}
                       </p>
                     </div>

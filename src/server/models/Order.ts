@@ -60,6 +60,7 @@ export interface IOrderCustomer {
 
 export interface IOrderShippingAddress {
   line1: string;
+  landmark?: string;
   city: string;
   state: string;
   pin: string;
@@ -201,6 +202,7 @@ const OrderStatusHistorySchema = new Schema<IOrderStatusHistory>(
 const OrderShippingAddressSchema = new Schema<IOrderShippingAddress>(
   {
     line1: { type: String, required: true },
+    landmark: { type: String, required: false },
     city: { type: String, required: true },
     state: { type: String, required: true },
     pin: { type: String, required: true },
