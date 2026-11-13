@@ -18,6 +18,7 @@ export interface MerchantSignupFormData {
   pin: string;
   gstin: string;
   pan: string;
+  udyamRegistrationNo?: string;
 
   // Step 2: Authorized Person
   ownerFullName: string;

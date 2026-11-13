@@ -69,8 +69,8 @@ export function Step6ReviewConsent({ formData, setFormData }: Step6Props) {
               Tax Identifiers &amp; Documents
             </span>
             <span className="text-[#002050] block font-mono">
-              GSTIN: {formData.gstin || "Not provided"} • PAN:{" "}
-              {formData.pan || "Not provided"}
+              PAN: {formData.pan} • GSTIN: {formData.gstin || "Not provided"}
+              {formData.udyamRegistrationNo ? ` • Udyam: ${formData.udyamRegistrationNo}` : ""}
             </span>
             <span className="text-xs text-[#1E8E5A] font-bold block mt-0.5">
               {formData.documents.length} KYC Document(s) Uploaded

@@ -53,11 +53,11 @@ export const businessInfoSchema = z.object({
   ),
   pan: z.preprocess(
     (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
-    z
-      .string()
-      .regex(PAN_REGEX, "Invalid PAN format (e.g. ABCDE1234F)")
-      .optional()
-      .or(z.literal(""))
+    z.string().regex(PAN_REGEX, "Valid 10-character PAN is required (e.g. ABCDE1234F)")
+  ),
+  udyamRegistrationNo: z.preprocess(
+    (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
+    z.string().optional().or(z.literal(""))
   ),
 });
 
@@ -116,7 +116,11 @@ export const merchantSignupSchema = z
     ),
     pan: z.preprocess(
       (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
-      z.string().regex(PAN_REGEX, "Invalid PAN format").optional().or(z.literal(""))
+      z.string().regex(PAN_REGEX, "Valid 10-character PAN is required (e.g. ABCDE1234F)")
+    ),
+    udyamRegistrationNo: z.preprocess(
+      (val) => (typeof val === "string" ? val.trim().toUpperCase() : val),
+      z.string().optional().or(z.literal(""))
     ),
     authorizedPerson: authorizedPersonSchema,
     documents: z.array(uploadedDocumentSchema).min(1, "At least one verification document is required"),
@@ -134,15 +138,13 @@ export const merchantSignupSchema = z
   .refine(
     (data) => {
       const types = data.documents.map((d) => d.type);
-      const hasIdentityPan = types.includes("identity_pan");
-      const hasBusinessDoc = types.some((t) =>
-        ["gst_certificate", "business_pan", "shop_license", "udyam"].includes(t)
-      );
-      return hasIdentityPan && hasBusinessDoc;
+      const hasPan = types.includes("identity_pan") || types.includes("business_pan");
+      const hasUdyam = types.includes("udyam");
+      return hasPan && hasUdyam;
     },
     {
       message:
-        "Identity PAN and at least one business registration document (GST Certificate, Business PAN, Shop License, or Udyam) are required",
+        "PAN Card and Udyam / MSME Registration Certificate are mandatory for merchant registration.",
       path: ["documents"],
     }
   );

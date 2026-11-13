@@ -68,6 +68,7 @@ export function useMerchantSignupForm() {
     pin: "",
     gstin: "",
     pan: "",
+    udyamRegistrationNo: "",
 
     // Step 2: Authorized Person
     ownerFullName: "",
@@ -310,10 +311,8 @@ export function useMerchantSignupForm() {
           newFieldErrors.gstin = "Invalid GSTIN format (e.g. 24AAAAA0000A1Z5).";
         }
       }
-      if (formData.pan && formData.pan.trim() !== "") {
-        if (!PAN_REGEX.test(formData.pan.trim().toUpperCase())) {
-          newFieldErrors.pan = "Invalid PAN format (e.g. ABCDE1234F).";
-        }
+      if (!formData.pan || !PAN_REGEX.test(formData.pan.trim().toUpperCase())) {
+        newFieldErrors.pan = "Valid 10-character PAN is required (e.g. ABCDE1234F).";
       }
 
       if (Object.keys(newFieldErrors).length > 0) {
@@ -343,14 +342,12 @@ export function useMerchantSignupForm() {
 
     if (currentStep === 3) {
       const types = formData.documents.map((d) => d.type);
-      const hasIdentityPan = types.includes("identity_pan");
-      const hasBusinessDoc = types.some((t) =>
-        ["gst_certificate", "business_pan", "shop_license", "udyam"].includes(t)
-      );
+      const hasPan = types.includes("identity_pan") || types.includes("business_pan");
+      const hasUdyam = types.includes("udyam");
 
-      if (!hasIdentityPan || !hasBusinessDoc) {
+      if (!hasPan || !hasUdyam) {
         setError(
-          "Identity PAN and at least one business registration document (GST Certificate, Business PAN, Shop License, or Udyam) are required."
+          "PAN Card and Udyam / MSME Registration Certificate are mandatory for merchant registration."
         );
         return false;
       }
@@ -423,7 +420,8 @@ export function useMerchantSignupForm() {
           pin: formData.pin.trim(),
         },
         gstin: formData.gstin ? formData.gstin.trim().toUpperCase() : undefined,
-        pan: formData.pan ? formData.pan.trim().toUpperCase() : undefined,
+        pan: formData.pan.trim().toUpperCase(),
+        udyamRegistrationNo: formData.udyamRegistrationNo ? formData.udyamRegistrationNo.trim().toUpperCase() : undefined,
         authorizedPerson: {
           fullName: formData.ownerFullName.trim(),
           dob: formData.ownerDob || undefined,

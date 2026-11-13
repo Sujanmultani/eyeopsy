@@ -17,32 +17,32 @@ interface Step3Props {
 const DOCUMENT_TYPES = [
   {
     type: "identity_pan",
-    label: "Authorized Signatory PAN (Personal PAN)",
-    description: "Primary KYC requirement for the registered applicant or business head.",
+    label: "PAN Card (Authorized Signatory / Business)",
+    description: "Primary statutory PAN document of the applicant, proprietor, or optical firm.",
+    isRequired: true,
+  },
+  {
+    type: "udyam",
+    label: "Udyam / MSME Registration Certificate",
+    description: "Government of India Udyam MSME certificate (Mandatory for optical merchant onboarding).",
     isRequired: true,
   },
   {
     type: "gst_certificate",
-    label: "GST Registration Certificate",
-    description: "Eligible for B2B input tax credit and automated GST invoicing.",
+    label: "GST Registration Certificate (Optional)",
+    description: "Upload if GST-registered for B2B input tax credit and automated GST invoicing.",
     isRequired: false,
   },
   {
     type: "business_pan",
-    label: "Entity / Firm PAN Card",
-    description: "Company or partnership PAN document.",
+    label: "Entity / Firm PAN Card (Optional)",
+    description: "Company or partnership PAN card if separate from personal PAN.",
     isRequired: false,
   },
   {
     type: "shop_license",
-    label: "Shop & Establishment License (Gumasta)",
+    label: "Shop & Establishment License / Gumasta (Optional)",
     description: "Municipal trade license or municipal optical establishment permit.",
-    isRequired: false,
-  },
-  {
-    type: "udyam",
-    label: "Udyam MSME Aadhar Registration",
-    description: "Government of India MSME / Udyam certificate.",
     isRequired: false,
   },
 ] as const;
@@ -55,10 +55,8 @@ export function Step3Documents({
   fieldErrors = {},
 }: Step3Props) {
   const uploadedTypes = formData.documents.map((d) => d.type);
-  const hasIdentityPan = uploadedTypes.includes("identity_pan");
-  const businessDocCount = uploadedTypes.filter((t) =>
-    ["gst_certificate", "business_pan", "shop_license", "udyam"].includes(t)
-  ).length;
+  const hasPan = uploadedTypes.includes("identity_pan") || uploadedTypes.includes("business_pan");
+  const hasUdyam = uploadedTypes.includes("udyam");
 
   return (
     <div id="docs-section" className="space-y-6">
@@ -76,43 +74,48 @@ export function Step3Documents({
 
       {/* KYC Checklist Status Banner */}
       <div className="p-4 rounded-2xl bg-white border border-[#E4E8EF] shadow-2xs space-y-3">
-        <div className="text-xs font-bold text-[#002050] uppercase tracking-wider">
-          Compliance Checklist
+        <div className="flex items-center justify-between flex-wrap gap-1">
+          <div className="text-xs font-bold text-[#002050] uppercase tracking-wider">
+            Mandatory Documents Checklist
+          </div>
+          <span className="text-[11px] text-[#6B7A90]">
+            Only PAN + Udyam/MSME are required
+          </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div
             className={`p-3 rounded-xl border flex items-center gap-2.5 transition ${
-              hasIdentityPan
+              hasPan
                 ? "bg-emerald-50/60 border-emerald-200 text-emerald-900"
                 : "bg-amber-50/60 border-amber-200 text-amber-900"
             }`}
           >
-            {hasIdentityPan ? (
+            {hasPan ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
             ) : (
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
             )}
             <div className="text-xs">
-              <span className="font-bold">1. Signatory Identity PAN:</span>{" "}
-              {hasIdentityPan ? "Attached" : "Required"}
+              <span className="font-bold">1. PAN Card:</span>{" "}
+              {hasPan ? "Attached ✓" : "Mandatory"}
             </div>
           </div>
 
           <div
             className={`p-3 rounded-xl border flex items-center gap-2.5 transition ${
-              businessDocCount > 0
+              hasUdyam
                 ? "bg-emerald-50/60 border-emerald-200 text-emerald-900"
                 : "bg-amber-50/60 border-amber-200 text-amber-900"
             }`}
           >
-            {businessDocCount > 0 ? (
+            {hasUdyam ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
             ) : (
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
             )}
             <div className="text-xs">
-              <span className="font-bold">2. Business Proof:</span>{" "}
-              {businessDocCount > 0 ? `${businessDocCount} document(s) attached` : "At least 1 required"}
+              <span className="font-bold">2. Udyam / MSME Certificate:</span>{" "}
+              {hasUdyam ? "Attached ✓" : "Mandatory"}
             </div>
           </div>
         </div>

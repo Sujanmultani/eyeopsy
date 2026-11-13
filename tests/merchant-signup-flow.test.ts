@@ -80,6 +80,12 @@ describe("Merchant Signup Flow & Fixes (Parts 1-3, 5-7)", () => {
         size: 102400,
       },
       {
+        type: "udyam" as const,
+        cloudinaryPublicId: "kyc_udyam_cert_789",
+        mimeType: "application/pdf",
+        size: 204800,
+      },
+      {
         type: "gst_certificate" as const,
         cloudinaryPublicId: "kyc_gst_cert_456",
         mimeType: "application/pdf",
@@ -309,24 +315,24 @@ describe("Merchant Signup Flow & Fixes (Parts 1-3, 5-7)", () => {
       expect(sanitizeFilename("my doc & file (1)*.png")).toBe("my_doc_file_1.png");
     });
 
-    it("requires identity_pan plus at least one business registration document in schema", () => {
-      // Missing identity_pan
-      const missingIdentityPan = {
+    it("requires PAN document plus Udyam MSME certificate in schema; other docs are optional", () => {
+      // Missing PAN doc
+      const missingPanDoc = {
         ...validSignupInput,
         documents: [
           {
-            type: "gst_certificate" as const,
+            type: "udyam" as const,
             cloudinaryPublicId: "pub_1",
             mimeType: "application/pdf",
             size: 1024,
           },
         ],
       };
-      const res1 = merchantSignupSchema.safeParse(missingIdentityPan);
+      const res1 = merchantSignupSchema.safeParse(missingPanDoc);
       expect(res1.success).toBe(false);
 
-      // Missing business doc
-      const missingBusinessDoc = {
+      // Missing Udyam doc
+      const missingUdyamDoc = {
         ...validSignupInput,
         documents: [
           {
@@ -337,12 +343,38 @@ describe("Merchant Signup Flow & Fixes (Parts 1-3, 5-7)", () => {
           },
         ],
       };
-      const res2 = merchantSignupSchema.safeParse(missingBusinessDoc);
+      const res2 = merchantSignupSchema.safeParse(missingUdyamDoc);
       expect(res2.success).toBe(false);
 
-      // Both present
-      const res3 = merchantSignupSchema.safeParse(validSignupInput);
-      expect(res3.success).toBe(true);
+      // Missing PAN in business info
+      const missingPanField = {
+        ...validSignupInput,
+        pan: "",
+      };
+      const res3 = merchantSignupSchema.safeParse(missingPanField);
+      expect(res3.success).toBe(false);
+
+      // Only PAN + Udyam present (NO GST, NO Shop License) -> MUST succeed
+      const onlyPanAndUdyam = {
+        ...validSignupInput,
+        gstin: "",
+        documents: [
+          {
+            type: "identity_pan" as const,
+            cloudinaryPublicId: "pub_pan",
+            mimeType: "image/png",
+            size: 1024,
+          },
+          {
+            type: "udyam" as const,
+            cloudinaryPublicId: "pub_udyam",
+            mimeType: "application/pdf",
+            size: 2048,
+          },
+        ],
+      };
+      const res4 = merchantSignupSchema.safeParse(onlyPanAndUdyam);
+      expect(res4.success).toBe(true);
     });
   });
 

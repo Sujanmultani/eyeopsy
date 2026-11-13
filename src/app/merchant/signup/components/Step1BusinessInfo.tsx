@@ -263,8 +263,35 @@ export function Step1BusinessInfo({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
         <FormField
-          label="GSTIN (Recommended)"
-          helperText="Required for automated 18% GST input tax credit invoices"
+          label="Business / Entity PAN"
+          required
+          helperText="Mandatory 10-character PAN of applicant or business"
+          id="biz-pan"
+          error={fieldErrors.pan}
+        >
+          <input
+            id="biz-pan"
+            name="pan"
+            type="text"
+            required
+            maxLength={10}
+            placeholder="ABCDE1234F"
+            value={formData.pan}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                pan: e.target.value.toUpperCase(),
+              }))
+            }
+            className={`w-full px-4 py-2.5 rounded-xl border text-[#002050] text-sm focus:outline-none focus:ring-2 focus:ring-[#F26A21] bg-[#F5F8FC] focus:bg-white transition font-mono ${
+              fieldErrors.pan ? "border-[#D64545]" : "border-[#E4E8EF]"
+            }`}
+          />
+        </FormField>
+
+        <FormField
+          label="GSTIN (Optional)"
+          helperText="Optional — required if claiming 18% GST input tax credit"
           id="biz-gstin"
           error={fieldErrors.gstin}
         >
@@ -286,28 +313,28 @@ export function Step1BusinessInfo({
             }`}
           />
         </FormField>
+      </div>
 
+      <div className="grid grid-cols-1 gap-4 pt-1">
         <FormField
-          label="Business / Entity PAN"
-          id="biz-pan"
-          error={fieldErrors.pan}
+          label="Udyam / MSME Registration Number (Optional)"
+          helperText="Government of India MSME number (Certificate upload mandatory in Step 3)"
+          id="biz-udyam"
+          error={fieldErrors.udyamRegistrationNo}
         >
           <input
-            id="biz-pan"
-            name="pan"
+            id="biz-udyam"
+            name="udyamRegistrationNo"
             type="text"
-            maxLength={10}
-            placeholder="ABCDE1234F"
-            value={formData.pan}
+            placeholder="UDYAM-GJ-01-0001234"
+            value={formData.udyamRegistrationNo || ""}
             onChange={(e) =>
               setFormData((prev) => ({
                 ...prev,
-                pan: e.target.value.toUpperCase(),
+                udyamRegistrationNo: e.target.value.toUpperCase(),
               }))
             }
-            className={`w-full px-4 py-2.5 rounded-xl border text-[#002050] text-sm focus:outline-none focus:ring-2 focus:ring-[#F26A21] bg-[#F5F8FC] focus:bg-white transition font-mono ${
-              fieldErrors.pan ? "border-[#D64545]" : "border-[#E4E8EF]"
-            }`}
+            className="w-full px-4 py-2.5 rounded-xl border border-[#E4E8EF] text-[#002050] text-sm focus:outline-none focus:ring-2 focus:ring-[#F26A21] bg-[#F5F8FC] focus:bg-white transition font-mono"
           />
         </FormField>
       </div>
