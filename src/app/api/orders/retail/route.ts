@@ -48,16 +48,14 @@ const createRetailOrderSchema = z
       state: z.string().min(2, "State is required").max(60),
       pin: z.string().regex(/^\d{6}$/, "Please enter a valid 6-digit PIN code"),
     }),
-    paymentMethod: z.enum(["cod", "online", "upi"]).default("cod"),
-  })
-  .refine(
-    (data) => !(data.orderMode === "bulk" && data.paymentMethod === "cod"),
-    {
-      message:
-        "Advance payment is required for bulk wholesale orders. Cash on Delivery is not available per Section 4.1 of the Merchant Terms.",
-      path: ["paymentMethod"],
-    }
-  );
+    paymentMethod: z
+      .enum(["online", "upi", "cod"])
+      .default("online")
+      .refine(
+        (method) => method !== "cod",
+        "Cash on Delivery is discontinued. All orders require 100% advance online payment (UPI, Cards, or Net Banking)."
+      ),
+  });
 
 // Canonical Catalog of LENZGLOW editions with wholesale and retail price matrix
 const FALLBACK_VARIANTS: Record<
@@ -273,8 +271,7 @@ export const POST = withApiErrors(async (req: NextRequest) => {
 
   const orderNo = await generateRetailOrderNumber();
 
-  const isCod = validated.paymentMethod === "cod";
-  const orderStatus = isCod ? "confirmed" : "pending_payment";
+  const orderStatus = "pending_payment";
   const paymentStatus = "unpaid"; // Never mark 'paid' upfront without verification!
 
   const order = await Order.create({
@@ -322,7 +319,7 @@ export const POST = withApiErrors(async (req: NextRequest) => {
         by: "consumer",
         note: `Direct website ${
           isBulk ? "Bulk Wholesale Purchase (Dispensary Batch)" : "Single Product Buy"
-        } via ${isCod ? "Cash on Delivery" : "Online Payment (Pending)"}.`,
+        } via Online Payment (Awaiting Verification).`,
       },
     ],
     shippingAddress: {
@@ -342,7 +339,7 @@ export const POST = withApiErrors(async (req: NextRequest) => {
     key: string;
   } | null = null;
 
-  if (!isCod && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+  if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
     try {
       const razorpay = new Razorpay({
         key_id: process.env.RAZORPAY_KEY_ID,
@@ -400,74 +397,32 @@ export const POST = withApiErrors(async (req: NextRequest) => {
     },
   }).catch(() => {});
 
-  // If COD, dispatch confirmation email immediately.
-  // (For online payments, confirmation email is dispatched after successful payment verification)
-  if (isCod) {
-    sendEmail({
-      to: validated.customer.email,
-      subject: `Order Confirmed: ${orderNo} — EYEOPSY LENZGLOW™ (${isBulk ? "Bulk Wholesale" : "Single Buy"})`,
-      html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;">
-          <div style="text-align: center; margin-bottom: 24px;">
-            <h1 style="color: #002050; font-size: 24px; margin: 0 0 6px 0;">EYEOPSY OPTICAL</h1>
-            <p style="color: #64748b; font-size: 13px; margin: 0;">Care for Your Vision • Order Confirmation</p>
-          </div>
-          
-          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin-bottom: 24px; text-align: center;">
-            <h2 style="color: #166534; font-size: 18px; margin: 0 0 4px 0;">
-              Order Successfully Placed!
-            </h2>
-            <p style="color: #15803d; font-size: 13px; margin: 0;">Order Number: <strong>${orderNo}</strong></p>
-            <p style="color: #64748b; font-size: 12px; margin: 4px 0 0 0;">Payment: <strong>Cash on Delivery (Pay upon arrival)</strong></p>
-          </div>
-
-          <p style="font-size: 14px; line-height: 1.6;">Dear <strong>${validated.customer.name}</strong>,</p>
-          <p style="font-size: 14px; line-height: 1.6; color: #475569;">
-            Thank you for ordering with EYEOPSY. Your order for <strong>${resolvedName} (${resolvedLabel})</strong> has been received and scheduled for dispatch within 24 hours.
-          </p>
-
-          <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13px;">
-            <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
-              <th style="padding: 10px; text-align: left;">Item</th>
-              <th style="padding: 10px; text-align: center;">Qty</th>
-              <th style="padding: 10px; text-align: right;">Unit Rate</th>
-              <th style="padding: 10px; text-align: right;">Total</th>
-            </tr>
-            <tr style="border-bottom: 1px solid #e2e8f0;">
-              <td style="padding: 12px 10px;">
-                <strong>${resolvedName}</strong><br/>
-                <span style="color: #64748b; font-size: 12px;">${resolvedLabel} (SKU: ${resolvedSku})</span>
-              </td>
-              <td style="padding: 12px 10px; text-align: center;">${qty}</td>
-              <td style="padding: 12px 10px; text-align: right;">₹${(unitPricePaise / 100).toFixed(2)}</td>
-              <td style="padding: 12px 10px; text-align: right; font-weight: bold;">₹${(grandTotalPaise / 100).toFixed(2)}</td>
-            </tr>
-            <tr>
-              <td colspan="3" style="padding: 8px 10px; text-align: right; color: #64748b;">Shipping (Nationwide Express):</td>
-              <td style="padding: 8px 10px; text-align: right; color: #16a34a; font-weight: bold;">FREE</td>
-            </tr>
-            <tr style="font-size: 15px; font-weight: bold; border-top: 2px solid #002050;">
-              <td colspan="3" style="padding: 12px 10px; text-align: right; color: #002050;">Total Amount Payable on Delivery:</td>
-              <td style="padding: 12px 10px; text-align: right; color: #002050;">₹${(grandTotalPaise / 100).toFixed(2)}</td>
-            </tr>
-          </table>
-
-          <div style="background: #f8fafc; border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 12px; line-height: 1.6;">
-            <strong style="color: #002050; display: block; margin-bottom: 4px;">Delivery Destination:</strong>
-            ${validated.shippingAddress.line1}<br/>
-            ${validated.shippingAddress.landmark ? `Landmark: ${validated.shippingAddress.landmark}<br/>` : ""}
-            ${validated.shippingAddress.city}, ${validated.shippingAddress.state} - ${validated.shippingAddress.pin}<br/>
-            Phone: ${validated.customer.phone}
-          </div>
-
-          <div style="font-size: 12px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-            Payment: <strong>Cash on Delivery (₹${(grandTotalPaise / 100).toFixed(2)})</strong><br/>
-            Direct Support: +91 99099 34786 | <a href="mailto:eyeopsysupport@gmail.com" style="color: #2563eb;">eyeopsysupport@gmail.com</a>
-          </div>
-        </div>
-      `,
-    }).catch((err) => console.warn("Failed to dispatch confirmation email:", err));
-  }
+  return NextResponse.json({
+    success: true,
+    message: isBulk
+      ? "Your wholesale bulk purchase order has been placed successfully!"
+      : "Your order has been placed successfully!",
+    razorpayOrder: razorpayOrderPayload,
+    order: {
+      id: order._id.toString(),
+      orderNo,
+      orderMode: validated.orderMode,
+      productName: resolvedName,
+      variantLabel: resolvedLabel,
+      variantSku: resolvedSku,
+      qty,
+      unitPrice: unitPricePaise / 100,
+      grandTotal: grandTotalPaise / 100,
+      grandTotalPaise,
+      paymentMethod: validated.paymentMethod,
+      paymentStatus,
+      status: orderStatus,
+      customer: validated.customer,
+      shippingAddress: validated.shippingAddress,
+      estimatedDelivery: isBulk ? "3-5 Business Days (Express Cargo)" : "3-5 Business Days",
+      createdAt: order.createdAt,
+    },
+  });
 
   return NextResponse.json({
     success: true,

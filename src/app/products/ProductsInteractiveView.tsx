@@ -415,7 +415,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                     Single Product Buy (1+)
                   </h3>
                   <p className="text-xs text-[#5E6E82] mt-1 leading-relaxed">
-                    Personal spectacle wearers &amp; trial bottles. Zero minimum quantity, instant website checkout, COD &amp; online payment available.
+                    Personal spectacle wearers &amp; trial bottles. Zero minimum quantity, instant website checkout, 100% secure online payment (UPI, Cards &amp; Net Banking).
                   </p>
                 </div>
               </div>

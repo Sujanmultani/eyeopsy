@@ -107,7 +107,7 @@ describe("Retail & Bulk Checkout Capabilities", () => {
           phone: "9876543210",
         },
         source: "website_retail" as const,
-        paymentMethod: "cod" as const,
+        paymentMethod: "online" as const,
       };
 
       expect(retailOrder.orderType).toBe("retail");
@@ -143,17 +143,17 @@ describe("Retail & Bulk Checkout Capabilities", () => {
       expect(gstinRegex.test("24AAACE1234F1Z")).toBe(false); // only 14 chars
     });
 
-    it("verifies advance payment rule: bulk orders must not allow COD", () => {
+    it("verifies online payment only rule: COD is completely disallowed for all orders", () => {
       const checkPaymentAllowed = (orderMode: "single" | "bulk", method: "cod" | "online") => {
-        if (orderMode === "bulk" && method === "cod") {
-          return { allowed: false, error: "Advance payment is required for bulk wholesale orders" };
+        if (method === "cod") {
+          return { allowed: false, error: "Cash on Delivery is discontinued. All orders require 100% advance online payment." };
         }
         return { allowed: true };
       };
 
       expect(checkPaymentAllowed("bulk", "cod").allowed).toBe(false);
       expect(checkPaymentAllowed("bulk", "online").allowed).toBe(true);
-      expect(checkPaymentAllowed("single", "cod").allowed).toBe(true);
+      expect(checkPaymentAllowed("single", "cod").allowed).toBe(false);
       expect(checkPaymentAllowed("single", "online").allowed).toBe(true);
     });
 

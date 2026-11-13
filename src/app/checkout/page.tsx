@@ -198,7 +198,7 @@ function CheckoutContent() {
   const [selectedSku, setSelectedSku] = useState(rawSkuParam);
   const [editionFilter, setEditionFilter] = useState<string>("ALL");
   const [qty, setQty] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"online">("online");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -233,7 +233,7 @@ function CheckoutContent() {
     const desiredMode = (isMerchant && modeParam === "bulk") ? "bulk" : "single";
     setBuyMode(desiredMode);
     setQty(desiredMode === "bulk" ? 50 : 1);
-    setPaymentMethod(desiredMode === "bulk" ? "online" : "cod");
+    setPaymentMethod("online");
   }, [modeParam, isMerchant]);
 
   // Pre-fill merchant credentials if authenticated
@@ -348,10 +348,6 @@ function CheckoutContent() {
     }
     if (isBulk && qty < 50) {
       setErrorMessage("Minimum order quantity for Bulk Purchase is 50 bottles.");
-      return;
-    }
-    if (isBulk && paymentMethod === "cod") {
-      setErrorMessage("Advance payment is required for bulk wholesale consignments per Section 4.1 of the Merchant Terms.");
       return;
     }
 
@@ -529,8 +525,6 @@ function CheckoutContent() {
                   >
                     {confirmedOrder.paymentStatus === "paid"
                       ? "Paid (Online Verified)"
-                      : confirmedOrder.paymentMethod === "cod"
-                      ? `Cash on Delivery (₹${confirmedOrder.grandTotal})`
                       : "Pending Payment"}
                   </span>
                 </div>
@@ -1094,84 +1088,37 @@ function CheckoutContent() {
                   <span>4. Payment Option</span>
                 </h3>
 
-                {isBulk ? (
-                  /* B2B Bulk Mode: Advance Prepaid Only */
-                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
-                    <div className="flex items-center gap-2 text-[#002050] font-bold">
-                      <Lock className="w-4 h-4 text-[#F26A21]" />
-                      <span>Prepaid Advance Payment Only (Wholesale Bulk)</span>
+                <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E4E8EF] ring-1 ring-[#002050]/10 shadow-xs space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0">
+                        <CreditCard className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-black text-[#002050]">
+                            100% Secure Online Payment
+                          </span>
+                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            Prepaid
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#5E6E82] mt-0.5">
+                          UPI (Google Pay, PhonePe, Paytm, BHIM), Credit/Debit Cards &amp; Net Banking
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[11px] text-amber-800 leading-relaxed">
-                      Per Section 4.1 of the EYEOPSY Merchant Terms, wholesale bulk orders are
-                      prepaid only. Cash on Delivery is disabled for 50+ bulk quantities. Pay
-                      securely via UPI, Cards, or Net Banking.
-                    </p>
-                  </div>
-                ) : (
-                  /* Retail Single Buy: COD vs Online */
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label
-                      onClick={() => setPaymentMethod("cod")}
-                      className={`p-4 rounded-2xl border cursor-pointer flex items-start gap-3 transition-all ${
-                        paymentMethod === "cod"
-                          ? "bg-white border-[#002050] ring-2 ring-[#002050]/20 shadow-xs"
-                          : "bg-[#FAFBFD] border-[#E4E8EF] hover:bg-white text-[#5E6E82]"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="cod"
-                        checked={paymentMethod === "cod"}
-                        onChange={() => setPaymentMethod("cod")}
-                        className="mt-0.5 accent-[#002050]"
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <Banknote className="w-4 h-4 text-emerald-600" />
-                          <span className="text-xs font-bold text-[#002050]">
-                            Cash on Delivery (COD)
-                          </span>
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200">
-                            Single Buy
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#5E6E82] mt-1">
-                          Pay cash or UPI upon courier arrival. Zero advance risk.
-                        </p>
-                      </div>
-                    </label>
 
-                    <label
-                      onClick={() => setPaymentMethod("online")}
-                      className={`p-4 rounded-2xl border cursor-pointer flex items-start gap-3 transition-all ${
-                        paymentMethod === "online"
-                          ? "bg-white border-[#002050] ring-2 ring-[#002050]/20 shadow-xs"
-                          : "bg-[#FAFBFD] border-[#E4E8EF] hover:bg-white text-[#5E6E82]"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="online"
-                        checked={paymentMethod === "online"}
-                        onChange={() => setPaymentMethod("online")}
-                        className="mt-0.5 accent-[#002050]"
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <CreditCard className="w-4 h-4 text-blue-600" />
-                          <span className="text-xs font-bold text-[#002050]">
-                            Online Payment / UPI
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#5E6E82] mt-1">
-                          Instant payment via UPI (GPay/PhonePe), Net Banking, or Cards.
-                        </p>
-                      </div>
-                    </label>
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#2C4868] bg-[#F5F8FC] border border-[#E4E8EF] px-2.5 py-1 rounded-lg shrink-0">
+                      <Lock className="w-3 h-3 text-[#F26A21]" />
+                      <span>256-Bit SSL Encrypted</span>
+                    </div>
                   </div>
-                )}
+
+                  <p className="text-[11px] text-[#6B7A90] border-t border-[#E4E8EF] pt-2.5 leading-relaxed">
+                    All orders are dispatched via insured express courier upon successful payment verification. Instant GST tax invoice and tracking details will be emailed immediately.
+                  </p>
+                </div>
               </div>
 
               {/* Order Summary & Submit */}
@@ -1216,11 +1163,7 @@ function CheckoutContent() {
                   ) : (
                     <>
                       <Lock className="w-4 h-4" />
-                      <span>
-                        {paymentMethod === "cod"
-                          ? `Confirm Order — ₹${totalPayable} (COD)`
-                          : `Pay Online & Confirm — ₹${totalPayable}`}
-                      </span>
+                      <span>Pay Online &amp; Confirm — ₹{totalPayable}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

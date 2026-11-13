@@ -148,7 +148,7 @@ export function RetailCheckoutModal({
   const [buyMode, setBuyMode] = useState<"single" | "bulk">("single");
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(initialVariantIndex);
   const [qty, setQty] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"online">("online");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -175,7 +175,7 @@ export function RetailCheckoutModal({
     const mode = (isMerchant && initialMode === "bulk") ? "bulk" : "single";
     setBuyMode(mode);
     setQty(mode === "bulk" ? 50 : 1);
-    setPaymentMethod(mode === "bulk" ? "online" : "cod");
+    setPaymentMethod("online");
     setErrorMessage(null);
     setConfirmedOrder(null);
   }, [product, initialVariantIndex, initialMode, isOpen, isMerchant]);
@@ -312,10 +312,6 @@ export function RetailCheckoutModal({
     }
     if (isBulk && qty < 50) {
       setErrorMessage("Minimum order quantity for Bulk Purchase is 50 bottles.");
-      return;
-    }
-    if (isBulk && paymentMethod === "cod") {
-      setErrorMessage("Advance payment is required for bulk wholesale consignments per Section 4.1 of the Merchant Terms.");
       return;
     }
 
@@ -525,8 +521,6 @@ export function RetailCheckoutModal({
                       <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                       {confirmedOrder.paymentStatus === "paid"
                         ? "Prepaid Online (Verified)"
-                        : confirmedOrder.paymentMethod === "cod"
-                        ? `Cash on Delivery (₹${confirmedOrder.grandTotal} upon arrival)`
                         : "Payment Pending"}
                     </span>
                   </div>
@@ -1055,85 +1049,33 @@ export function RetailCheckoutModal({
               <div className="space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#002050] flex items-center gap-1.5">
                   <CreditCard className="w-3.5 h-3.5 text-[#F26A21]" />
-                  <span>Select Payment Method</span>
+                  <span>Payment Method</span>
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label
-                    onClick={() => {
-                      if (!isBulk) setPaymentMethod("cod");
-                    }}
-                    className={`relative p-3.5 rounded-2xl border flex items-start gap-3 transition-all ${
-                      isBulk
-                        ? "opacity-50 cursor-not-allowed bg-slate-50 border-[#E4E8EF]"
-                        : paymentMethod === "cod"
-                        ? "bg-white border-[#002050] ring-2 ring-[#002050]/20 shadow-xs cursor-pointer"
-                        : "bg-[#FAFBFD] border-[#E4E8EF] hover:bg-white text-[#5E6E82] cursor-pointer"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="cod"
-                      disabled={isBulk}
-                      checked={paymentMethod === "cod"}
-                      onChange={() => {
-                        if (!isBulk) setPaymentMethod("cod");
-                      }}
-                      className="mt-0.5 accent-[#002050]"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Banknote className="w-4 h-4 text-emerald-600" />
-                        <span className="text-xs font-bold text-[#002050]">
-                          Cash on Delivery (COD)
-                        </span>
-                        {isBulk ? (
-                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded-full border border-amber-200">
-                            Retail Only
+                <div className="p-3.5 rounded-2xl bg-white border border-[#002050] ring-2 ring-[#002050]/20 shadow-xs space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <CreditCard className="w-4 h-4 text-blue-600 shrink-0" />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-black text-[#002050]">
+                            100% Secure Online Payment
                           </span>
-                        ) : (
                           <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200">
-                            Available
+                            Prepaid
                           </span>
-                        )}
+                        </div>
+                        <p className="text-[11px] text-[#5E6E82] mt-0.5">
+                          Instant checkout via UPI (Google Pay, PhonePe, Paytm), Net Banking, or Cards.
+                        </p>
                       </div>
-                      <p className="text-[11px] text-[#5E6E82] mt-1 leading-snug">
-                        {isBulk
-                          ? "Unavailable for wholesale orders. Section 4.1 requires 100% advance payment."
-                          : "Pay cash or scan UPI directly to courier upon arrival. Zero advance fee."}
-                      </p>
                     </div>
-                  </label>
 
-                  <label
-                    onClick={() => setPaymentMethod("online")}
-                    className={`relative p-3.5 rounded-2xl border cursor-pointer flex items-start gap-3 transition-all ${
-                      paymentMethod === "online"
-                        ? "bg-white border-[#002050] ring-2 ring-[#002050]/20 shadow-xs"
-                        : "bg-[#FAFBFD] border-[#E4E8EF] hover:bg-white text-[#5E6E82]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="online"
-                      checked={paymentMethod === "online"}
-                      onChange={() => setPaymentMethod("online")}
-                      className="mt-0.5 accent-[#002050]"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <CreditCard className="w-4 h-4 text-blue-600" />
-                        <span className="text-xs font-bold text-[#002050]">
-                          Online Payment / UPI / Net Banking
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#5E6E82] mt-1 leading-snug">
-                        Instant secure checkout with Google Pay, PhonePe, Paytm, or Card.
-                      </p>
+                    <div className="hidden sm:flex items-center gap-1 text-[10px] font-bold text-[#2C4868] bg-[#F5F8FC] border border-[#E4E8EF] px-2 py-0.5 rounded-lg shrink-0">
+                      <Lock className="w-3 h-3 text-[#F26A21]" />
+                      <span>256-Bit SSL</span>
                     </div>
-                  </label>
+                  </div>
                 </div>
               </div>
 
@@ -1200,9 +1142,7 @@ export function RetailCheckoutModal({
                   <>
                     <Lock className="w-4 h-4" />
                     <span>
-                      {paymentMethod === "cod"
-                        ? `Confirm ${isBulk ? "Bulk Order" : "Order"} — ₹${totalPayable} (COD)`
-                        : `Pay & Confirm ${isBulk ? "Bulk Order" : "Order"} — ₹${totalPayable}`}
+                      Pay &amp; Confirm {isBulk ? "Bulk Order" : "Order"} — ₹{totalPayable}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </>
