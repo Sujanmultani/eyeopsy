@@ -291,7 +291,7 @@ export function Step1BusinessInfo({
 
         <FormField
           label="GSTIN (Optional)"
-          helperText="Optional — required if claiming 18% GST input tax credit"
+          helperText="Optional — Agar aapke paas GSTIN nahi hai toh ise khali chhod sakte hain (Leave blank if not registered under GST)."
           id="biz-gstin"
           error={fieldErrors.gstin}
         >
@@ -300,7 +300,7 @@ export function Step1BusinessInfo({
             name="gstin"
             type="text"
             maxLength={15}
-            placeholder="24AAAAA0000A1Z5"
+            placeholder="24AAAAA0000A1Z5 (Optional - Leave blank if none)"
             value={formData.gstin}
             onChange={(e) =>
               setFormData((prev) => ({
