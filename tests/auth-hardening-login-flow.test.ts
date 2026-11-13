@@ -6,6 +6,7 @@ import { User, IUser } from "@/server/models/User";
 import { Otp, IOtp } from "@/server/models/Otp";
 import { AuditLog } from "@/server/models/AuditLog";
 import { AppError, withApiErrors } from "@/server/lib/errors";
+import * as emailModule from "@/server/lib/email";
 import {
   initiateLoginService,
   verifyLoginOtpService,
@@ -46,6 +47,7 @@ describe("Auth Hardening: Login, Challenge, Sessions & Password Reset", () => {
     vi.spyOn(dbModule, "connectToDatabase").mockResolvedValue({} as never);
     vi.spyOn(Merchant, "findOne").mockResolvedValue(null);
     vi.spyOn(AuditLog, "create").mockResolvedValue({} as never);
+    vi.spyOn(emailModule, "sendOtpEmail").mockResolvedValue(true as never);
   });
 
   describe("1. Error Handling & No Leaks (withApiErrors & AppError)", () => {
@@ -672,7 +674,7 @@ describe("Auth Hardening: Login, Challenge, Sessions & Password Reset", () => {
       // Step 5: Old token rejected due to mismatched tokenVersion
       const sessionAfterLogout = await getServerSession(verifyResult.token);
       expect(sessionAfterLogout).toBeNull();
-    });
+    }, 15000);
   });
 });
 

@@ -124,8 +124,11 @@ export default function MerchantSignupPage() {
               resendCountdown={resendCountdown}
               attemptsLeft={attemptsLeft}
               devOtp={devOtp}
+              handleEmailChange={handleEmailChange}
+              resetEmailVerification={resetEmailVerification}
               handleSendEmailOtp={handleSendEmailOtp}
               handleVerifyEmailOtp={handleVerifyEmailOtp}
+              fieldErrors={fieldErrors}
             />
           )}
 

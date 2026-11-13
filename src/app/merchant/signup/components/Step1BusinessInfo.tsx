@@ -123,7 +123,7 @@ export function Step1BusinessInfo({
               name="businessEmail"
               type="email"
               required
-              placeholder="orders@visionopticals.com"
+              placeholder="e.g. store@visioncare.in"
               value={formData.businessEmail}
               onChange={(e) => handleEmailChange(e.target.value)}
               className={`w-full px-4 py-2.5 rounded-xl border text-[#002050] text-sm focus:outline-none focus:ring-2 focus:ring-[#F26A21] bg-[#F5F8FC] focus:bg-white transition ${

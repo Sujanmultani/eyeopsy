@@ -94,3 +94,4 @@ export function useMerchantAuth(): MerchantAuthState {
 
   return state;
 }
+

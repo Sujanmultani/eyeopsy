@@ -149,8 +149,9 @@ export function useMerchantSignupForm() {
 
   // Send Email OTP for Step 4
   async function handleSendEmailOtp() {
-    if (!formData.businessEmail) {
-      setError("Please provide your business email first.");
+    const cleanEmail = formData.businessEmail.trim();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setError("Please provide a valid business email first.");
       return;
     }
     if (resendCountdown > 0) return;
@@ -161,7 +162,7 @@ export function useMerchantSignupForm() {
       const res = await fetch("/api/merchant/signup/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: formData.businessEmail }),
+        body: JSON.stringify({ email: cleanEmail }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to send code");
