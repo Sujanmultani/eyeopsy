@@ -362,7 +362,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
       </section>
 
       {/* 2.5 DUAL-CHANNEL BUYER SELECTOR (High Visibility 2 Options: Single vs Bulk) */}
-      <section suppressHydrationWarning className="bg-[#FAFBFD] py-8 px-4 sm:px-6 lg:px-8 border-b border-[#E4E8EF]">
+      <section suppressHydrationWarning className="bg-[#FAFBFD] py-8 px-4 sm:px-6 lg:px-8">
         <div suppressHydrationWarning className="max-w-7xl mx-auto">
           <div className="text-center mb-5">
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F26A21] block">
@@ -383,9 +383,9 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               role="button"
               tabIndex={0}
               onClick={() => setProcurementMode("retail")}
-              className={`p-6 rounded-3xl border-2 transition-all cursor-pointer relative text-left ${
+              className={`p-6 rounded-3xl border-2 transition-colors cursor-pointer relative text-left ${
                 procurementMode === "retail"
-                  ? "bg-white border-[#002050] shadow-md ring-2 ring-[#002050]/10"
+                  ? "bg-white border-[#002050] ring-2 ring-[#002050]/10"
                   : "bg-white/80 border-[#E4E8EF] hover:border-slate-300 hover:bg-white"
               }`}
             >
@@ -420,10 +420,10 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 </div>
               </div>
 
-              <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div className="mt-4 pt-3.5 flex items-center justify-between text-xs">
                 <span className="font-bold text-[#002050]">Starts at ₹99 / bottle (MRP)</span>
                 <span className={`font-bold ${procurementMode === "retail" ? "text-blue-700" : "text-slate-400"}`}>
-                  {procurementMode === "retail" ? "✓ Viewing Retail Catalog" : "Click to View Retail →"}
+                  {procurementMode === "retail" ? "Viewing Retail Catalog" : "Click to View Retail"}
                 </span>
               </div>
             </div>
@@ -434,9 +434,9 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               role="button"
               tabIndex={0}
               onClick={handleWholesaleToggle}
-              className={`p-6 rounded-3xl border-2 transition-all cursor-pointer relative text-left ${
+              className={`p-6 rounded-3xl border-2 transition-colors cursor-pointer relative text-left ${
                 procurementMode === "wholesale" && isMerchant
-                  ? "bg-white border-[#F26A21] shadow-md ring-2 ring-[#F26A21]/15"
+                  ? "bg-white border-[#F26A21] ring-2 ring-[#F26A21]/15"
                   : "bg-white/80 border-[#E4E8EF] hover:border-slate-300 hover:bg-white"
               }`}
             >
@@ -471,12 +471,12 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 </div>
               </div>
 
-              <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div className="mt-4 pt-3.5 flex items-center justify-between text-xs">
                 {isMerchant ? (
                   <>
                     <span className="font-bold text-emerald-700">From ₹69 / unit &bull; 18% ITC Invoice</span>
                     <span className={`font-bold ${procurementMode === "wholesale" ? "text-[#F26A21]" : "text-slate-400"}`}>
-                      {procurementMode === "wholesale" ? "✓ Viewing Wholesale Tiers" : "Click to View Wholesale →"}
+                      {procurementMode === "wholesale" ? "Viewing Wholesale Tiers" : "Click to View Wholesale"}
                     </span>
                   </>
                 ) : (
@@ -810,7 +810,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                                   mode: "single",
                                 });
                               }}
-                              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-xs font-bold transition-all shadow-sm active:scale-[0.98] group/cta cursor-pointer"
+                              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-xs font-bold transition-colors active:scale-[0.98] group/cta cursor-pointer"
                             >
                               <ShoppingBag className="w-4 h-4 text-emerald-400" />
                               <span>Single Buy (₹{activeVariant.retailPrice || activeVariant.mrp})</span>
@@ -831,7 +831,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                                   mode: "bulk",
                                 });
                               }}
-                              className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-white text-xs font-bold transition-all shadow-sm active:scale-[0.98] cursor-pointer ${
+                              className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-white text-xs font-bold transition-colors active:scale-[0.98] cursor-pointer ${
                                 isMerchant
                                   ? "bg-[#F26A21] hover:bg-[#D95612] group/bulk"
                                   : "bg-[#001738]/80 hover:bg-[#001738] border border-white/20"
@@ -1088,7 +1088,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                               mode: "single",
                             });
                           }}
-                          className="inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-[11px] font-bold transition-all shadow-xs active:scale-[0.98] group/cta cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-[11px] font-bold transition-colors active:scale-[0.98] group/cta cursor-pointer"
                         >
                           <ShoppingBag className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span>Single (₹{activeVariant.retailPrice || activeVariant.mrp})</span>
@@ -1108,7 +1108,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                               mode: "bulk",
                             });
                           }}
-                          className={`inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full text-white text-[11px] font-bold transition-all shadow-xs active:scale-[0.98] cursor-pointer ${
+                          className={`inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full text-white text-[11px] font-bold transition-colors active:scale-[0.98] cursor-pointer ${
                             isMerchant
                               ? "bg-[#F26A21] hover:bg-[#D95612] group/bulk"
                               : "bg-[#001738]/80 hover:bg-[#001738]"
@@ -1304,12 +1304,12 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               </div>
             </div>
           ) : (
-            <div className="max-w-2xl mx-auto p-8 sm:p-10 rounded-3xl bg-[#001738] text-white text-center space-y-4 shadow-xl border border-white/10">
-              <div className="w-14 h-14 rounded-2xl bg-[#F26A21]/20 text-[#FFA372] flex items-center justify-center mx-auto shadow-inner">
+            <div className="max-w-2xl mx-auto p-8 sm:p-10 rounded-3xl bg-[#001738] text-white text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-[#F26A21]/20 text-[#FFA372] flex items-center justify-center mx-auto">
                 <Lock className="w-7 h-7" />
               </div>
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#FFA372] block">
+                <span className="text-xs font-bold text-[#FFA372] block">
                   Restricted Optical B2B Feature
                 </span>
                 <h3 className="text-2xl font-black text-white mt-1">
@@ -1322,10 +1322,10 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   href="/login?redirect=/products"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold transition-all shadow-md active:scale-[0.98]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold transition-colors active:scale-[0.98]"
                 >
                   <Store className="w-4 h-4" />
-                  <span>Sign In to Unlock Wholesale Rates</span>
+                  <span>Sign In to Access Wholesale Rates</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
@@ -1766,7 +1766,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               </div>
 
               {/* Drawer Bottom Actions: 2 Options (Single Buy & Bulk Purchase) */}
-              <div suppressHydrationWarning className="p-4 bg-[#FAFBFD] border-t border-[#E4E8EF] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+              <div suppressHydrationWarning className="p-4 bg-[#FAFBFD] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -1779,7 +1779,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                       mode: "single",
                     });
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#002050] text-[#002050] hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer shadow-sm active:scale-[0.98]"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#002050] text-[#002050] hover:bg-slate-50 font-bold text-xs transition-colors cursor-pointer active:scale-[0.98]"
                 >
                   <ShoppingBag className="w-4 h-4 text-[#002050]" />
                   <span>
@@ -1809,7 +1809,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                       mode: "bulk",
                     });
                   }}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm active:scale-[0.98] ${
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs transition-colors cursor-pointer active:scale-[0.98] ${
                     isMerchant
                       ? "bg-[#002050] hover:bg-[#003882] text-white"
                       : "bg-slate-100 hover:bg-slate-200 text-[#002050] border border-[#E4E8EF]"
@@ -1842,10 +1842,10 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#001738]/75 flex items-center justify-center p-4"
         >
           <div onClick={() => setMerchantPromptOpen(false)} className="fixed inset-0" aria-hidden="true" />
-          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-[#E4E8EF] overflow-hidden z-10 p-6 text-center space-y-4">
+          <div className="relative w-full max-w-md bg-white rounded-3xl overflow-hidden z-10 p-6 text-center space-y-4">
             <button
               onClick={() => setMerchantPromptOpen(false)}
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#002050] transition-colors"
@@ -1854,7 +1854,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               <X className="w-4 h-4" />
             </button>
 
-            <div className="w-14 h-14 rounded-2xl bg-orange-50 text-[#F26A21] flex items-center justify-center mx-auto shadow-inner">
+            <div className="w-14 h-14 rounded-2xl bg-orange-50 text-[#F26A21] flex items-center justify-center mx-auto">
               <Lock className="w-7 h-7" />
             </div>
 
@@ -1888,10 +1888,10 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
             <div className="space-y-2 pt-1">
               <Link
                 href="/login?redirect=/products"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#002050] hover:bg-[#002F6C] text-white text-xs font-bold transition-all shadow-md active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#002050] hover:bg-[#002F6C] text-white text-xs font-bold transition-colors active:scale-[0.99]"
               >
                 <Store className="w-4 h-4 text-emerald-400" />
-                <span>Sign In as Merchant to Unlock Prices</span>
+                <span>Sign In as Merchant to View Prices</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
 
