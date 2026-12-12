@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Reveal } from "@/components/motion/Reveal";
+import { Reveal, MaskedReveal } from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
-import { Tilt3D } from "@/components/motion/HoverLift";
+import { PrecisionCard, Tilt3D } from "@/components/motion/HoverLift";
 import { InteractiveStage3D } from "@/components/motion/InteractiveStage3D";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 
@@ -76,7 +76,7 @@ export default function AboutPage() {
       <Navbar />
 
       <main id="main-content" className="flex-1">
-        {/* 1. HERO: Editorial Split with Interactive 3D Stage */}
+        {/* 1. HERO: Editorial Split with Machined 3D Studio Stage */}
         <section className="py-20 lg:py-28 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -87,19 +87,19 @@ export default function AboutPage() {
                   </p>
                 </Reveal>
 
-                <Reveal delay={0.06}>
+                <MaskedReveal delay={0.05}>
                   <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.06]">
                     Good Eye Care Begins With Understanding Vision Needs.
                   </h1>
-                </Reveal>
+                </MaskedReveal>
 
-                <Reveal delay={0.12}>
+                <Reveal delay={0.14}>
                   <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
                     At EYEOPSY, we believe that good eye care begins with understanding individual vision needs and making quality products and reliable guidance accessible.
                   </p>
                 </Reveal>
 
-                <Reveal delay={0.18}>
+                <Reveal delay={0.2}>
                   <p className="text-base text-[#44546C] leading-relaxed max-w-2xl">
                     We are an eye-care and optical products company focused on primary eye care, spectacles, sunglasses, contact lenses and everyday eyewear-care essentials, built on optometric understanding and over 25 years of collective optical industry experience across Tier 1, Tier 2 and Tier 3 cities in India.
                   </p>
@@ -107,19 +107,19 @@ export default function AboutPage() {
 
                 <Stagger className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm font-bold text-[#002050]">
                   <StaggerItem>
-                    <div className="card-depth-hover p-4 rounded-2xl bg-white">
+                    <PrecisionCard className="p-4 rounded-2xl bg-white">
                       Optometric Foundation
-                    </div>
+                    </PrecisionCard>
                   </StaggerItem>
                   <StaggerItem>
-                    <div className="card-depth-hover p-4 rounded-2xl bg-white">
+                    <PrecisionCard className="p-4 rounded-2xl bg-white">
                       25+ Years Industry Experience
-                    </div>
+                    </PrecisionCard>
                   </StaggerItem>
                   <StaggerItem>
-                    <div className="card-depth-hover p-4 rounded-2xl bg-white">
+                    <PrecisionCard className="p-4 rounded-2xl bg-white">
                       Tier 1, 2 &amp; 3 Access Across India
-                    </div>
+                    </PrecisionCard>
                   </StaggerItem>
                 </Stagger>
               </div>
@@ -140,7 +140,7 @@ export default function AboutPage() {
         {/* 2. OUR STORY & PHILOSOPHY */}
         <section className="py-24 lg:py-32 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
-            <Tilt3D maxTilt={4} className="p-8 sm:p-10 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-6">
+            <PrecisionCard className="p-8 sm:p-10 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-6">
               <div className="space-y-4">
                 <h2 className="text-2xl sm:text-3xl font-black text-[#002050] tracking-tight">
                   Our Story: A Vision to Bridge the Gap
@@ -161,9 +161,9 @@ export default function AboutPage() {
               <p className="text-xs font-bold text-[#6B7A90]">
                 Connecting Clinical Practice with Everyday Access
               </p>
-            </Tilt3D>
+            </PrecisionCard>
 
-            <Tilt3D maxTilt={4} className="p-8 sm:p-10 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-6">
+            <PrecisionCard className="p-8 sm:p-10 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-6">
               <div className="space-y-4">
                 <h2 className="text-2xl sm:text-3xl font-black text-[#002050] tracking-tight">
                   Our Philosophy: A Better Approach to Eye Care
@@ -184,17 +184,19 @@ export default function AboutPage() {
               <p className="text-xs font-bold text-[#1E8E5A]">
                 Informed Choices &bull; Genuine Products &bull; Lasting Trust
               </p>
-            </Tilt3D>
+            </PrecisionCard>
           </div>
         </section>
 
-        {/* 3. WHY CHOOSE EYEOPSY (3D Interactive Cards) */}
+        {/* 3. WHY CHOOSE EYEOPSY (Steady Architectural Cards) */}
         <section className="py-24 lg:py-32 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="max-w-2xl mb-14">
-              <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.02em]">
-                Quality You Can See. Confidence You Can Trust.
-              </h2>
+              <MaskedReveal>
+                <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
+                  Quality You Can See. Confidence You Can Trust.
+                </h2>
+              </MaskedReveal>
               <p className="text-base text-[#44546C] mt-3">
                 Six principles guiding every product we dispense and every customer interaction.
               </p>
@@ -203,14 +205,14 @@ export default function AboutPage() {
             <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
               {whyChoosePillars.map((item) => (
                 <StaggerItem key={item.title} className="h-full">
-                  <Tilt3D maxTilt={4} className="p-8 rounded-3xl bg-white h-full">
+                  <PrecisionCard className="p-8 rounded-3xl bg-white h-full">
                     <h3 className="text-xl font-black text-[#002050] tracking-tight mb-2">
                       {item.title}
                     </h3>
                     <p className="text-sm sm:text-base text-[#44546C] leading-relaxed max-w-prose">
                       {item.desc}
                     </p>
-                  </Tilt3D>
+                  </PrecisionCard>
                 </StaggerItem>
               ))}
             </Stagger>
@@ -221,16 +223,18 @@ export default function AboutPage() {
         <section className="py-24 lg:py-32 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="max-w-3xl mb-14">
-              <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.02em]">
-                Professional Understanding. Practical Experience.
-              </h2>
+              <MaskedReveal>
+                <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
+                  Professional Understanding. Practical Experience.
+                </h2>
+              </MaskedReveal>
               <p className="text-base text-[#44546C] mt-4 leading-relaxed">
                 Founded by an optometrist, EYEOPSY is built on clinical exposure, practical optical experience and a genuine interest in improving everyday eye-care experiences.
               </p>
             </Reveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <Tilt3D maxTilt={4} className="p-8 rounded-3xl bg-[#F5F8FC] space-y-5">
+              <PrecisionCard className="p-8 rounded-3xl bg-[#F5F8FC] space-y-5">
                 <div>
                   <h3 className="text-xl font-black text-[#002050]">
                     Clinical Exposure
@@ -266,9 +270,9 @@ export default function AboutPage() {
                     </span>
                   </li>
                 </ul>
-              </Tilt3D>
+              </PrecisionCard>
 
-              <Tilt3D maxTilt={4} className="p-8 rounded-3xl bg-[#F5F8FC] space-y-5">
+              <PrecisionCard className="p-8 rounded-3xl bg-[#F5F8FC] space-y-5">
                 <div>
                   <h3 className="text-xl font-black text-[#002050]">
                     Industry &amp; Academic Heritage
@@ -304,21 +308,23 @@ export default function AboutPage() {
                     </span>
                   </li>
                 </ul>
-              </Tilt3D>
+              </PrecisionCard>
             </div>
           </div>
         </section>
 
-        {/* 5. ABOUT LENZGLOW & PRODUCT RANGE (3D Edition Cards in Deep Navy Field) */}
+        {/* 5. ABOUT LENZGLOW & PRODUCT RANGE (3D Edition Showcase Cards) */}
         <section className="py-24 lg:py-32 bg-[#001738] text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
             <Reveal className="max-w-3xl space-y-4">
               <p className="text-sm font-bold text-[#F26A21]">
                 About LENZGLOW, Make Every Lens Glow
               </p>
-              <h2 className="text-3xl sm:text-5xl font-black text-white tracking-[-0.02em]">
-                Everyday Lens-Care Essentials
-              </h2>
+              <MaskedReveal>
+                <h2 className="text-3xl sm:text-5xl font-black text-white tracking-[-0.025em]">
+                  Everyday Lens-Care Essentials
+                </h2>
+              </MaskedReveal>
               <p className="text-base text-slate-300 leading-relaxed">
                 At LENZGLOW, we believe that clear vision deserves proper care. LENZGLOW is a dedicated lens-care solutions brand under EYEOPSY, created to make everyday lens maintenance simple, convenient and accessible.
               </p>
@@ -348,10 +354,10 @@ export default function AboutPage() {
                 },
               ].map((item) => (
                 <StaggerItem key={item.title}>
-                  <div className="card-depth-hover p-5 rounded-2xl bg-[#002050] space-y-2 h-full">
+                  <PrecisionCard className="p-5 rounded-2xl bg-[#002050] space-y-2 h-full">
                     <h3 className="text-sm font-bold text-white">{item.title}</h3>
                     <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
-                  </div>
+                  </PrecisionCard>
                 </StaggerItem>
               ))}
             </Stagger>
@@ -370,7 +376,7 @@ export default function AboutPage() {
                 {lenzglowVariants.map((v) => (
                   <Tilt3D
                     key={v.name}
-                    maxTilt={7}
+                    maxTilt={3.5}
                     className={`p-6 rounded-2xl flex flex-col justify-between ${
                       v.featured ? "bg-[#F26A21] text-white" : "bg-[#001738] text-white"
                     }`}
@@ -410,9 +416,11 @@ export default function AboutPage() {
         <section className="py-24 lg:py-32 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <Reveal className="lg:col-span-6 space-y-5">
-              <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.02em]">
-                Looking Ahead: A Connected Future for Everyday Eye Care
-              </h2>
+              <MaskedReveal>
+                <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
+                  Looking Ahead: A Connected Future for Everyday Eye Care
+                </h2>
+              </MaskedReveal>
               <p className="text-base text-[#44546C] leading-relaxed">
                 We aim to make quality eye-care products, vision solutions and relevant guidance more accessible to customers across India. Beyond our core business, we also aspire to contribute towards community eye-health awareness through future collaborations with NGOs and organisations dedicated to eye care.
               </p>
@@ -423,20 +431,22 @@ export default function AboutPage() {
               <div className="pt-4 flex flex-wrap items-center gap-3">
                 <Link
                   href="/products"
-                  className="btn-3d inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-xs font-bold group"
+                  className="luxury-btn inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-xs font-bold group"
                 >
                   <span>Explore Products</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <span className="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                    <ArrowRight className="w-3.5 h-3.5 text-white" />
+                  </span>
                 </Link>
                 <Link
                   href="/checkout?mode=single"
-                  className="btn-3d inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#EEF4FB] text-[#002050] text-xs font-bold"
+                  className="luxury-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#EEF4FB] text-[#002050] text-xs font-bold"
                 >
                   <span>Single Buy (1+)</span>
                 </Link>
                 <Link
                   href="/checkout?mode=bulk"
-                  className="btn-3d btn-3d-orange inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold"
+                  className="luxury-btn luxury-btn-orange inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold"
                 >
                   <span>Bulk Purchase (50+)</span>
                 </Link>
@@ -444,7 +454,7 @@ export default function AboutPage() {
             </Reveal>
 
             <div className="lg:col-span-6">
-              <Tilt3D maxTilt={4} className="p-8 sm:p-10 rounded-3xl bg-white space-y-6">
+              <PrecisionCard className="p-8 sm:p-10 rounded-3xl bg-white space-y-6">
                 <div>
                   <h3 className="text-2xl font-black text-[#002050]">
                     Get in Touch with EYEOPSY
@@ -507,7 +517,7 @@ export default function AboutPage() {
                     </dd>
                   </div>
                 </dl>
-              </Tilt3D>
+              </PrecisionCard>
             </div>
           </div>
         </section>

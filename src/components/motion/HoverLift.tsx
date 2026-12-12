@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import {
   motion,
   useMotionValue,
@@ -8,6 +8,8 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+
+const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface HoverLiftProps {
   children: React.ReactNode;
@@ -30,13 +32,40 @@ export function HoverLift({
     <motion.div
       whileHover={{
         y: -4,
-        rotateX: enableTilt3D ? 4 : 0,
-        rotateY: enableTilt3D ? -4 : 0,
-        transition: { type: "spring", stiffness: 320, damping: 24 },
+        rotateX: enableTilt3D ? 2.5 : 0,
+        rotateY: enableTilt3D ? -2.5 : 0,
+        transition: { duration: 0.28, ease: LUXURY_EASE },
       }}
-      whileTap={{ scale: 0.99 }}
-      style={enableTilt3D ? { transformStyle: "preserve-3d", perspective: 1000 } : undefined}
+      whileTap={{ scale: 0.992 }}
+      style={enableTilt3D ? { transformStyle: "preserve-3d", perspective: 1200 } : undefined}
       className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+interface PrecisionCardProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * Calm architectural card lift with zero rotational wobble — suited for
+ * editorial copy, specifications, and information containers.
+ */
+export function PrecisionCard({ children, className = "" }: PrecisionCardProps) {
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.28, ease: LUXURY_EASE }}
+      className={`precision-surface ${className}`}
     >
       {children}
     </motion.div>
@@ -48,34 +77,32 @@ interface Tilt3DProps {
   className?: string;
   maxTilt?: number;
   scaleOnHover?: number;
-  glare?: boolean;
+  sheen?: boolean;
 }
 
 /**
- * Interactive pointer-tracked 3D perspective card.
- * Respects prefers-reduced-motion and avoids resting shadows.
+ * Heavy-damped 3D showcase surface with subtle optical glass sheen.
+ * Intended for hero product cards and featured showcase panels.
  */
 export function Tilt3D({
   children,
   className = "",
-  maxTilt = 7,
-  scaleOnHover = 1.015,
-  glare = true,
+  maxTilt = 3.2,
+  scaleOnHover = 1.01,
+  sheen = true,
 }: Tilt3DProps) {
   const shouldReduceMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
 
   const mouseX = useMotionValue(0.5);
   const mouseY = useMotionValue(0.5);
 
-  const smoothX = useSpring(mouseX, { stiffness: 260, damping: 24 });
-  const smoothY = useSpring(mouseY, { stiffness: 260, damping: 24 });
+  // Heavy optical damping for smooth architectural mass instead of bouncy wobble
+  const smoothX = useSpring(mouseX, { stiffness: 150, damping: 28, mass: 0.9 });
+  const smoothY = useSpring(mouseY, { stiffness: 150, damping: 28, mass: 0.9 });
 
   const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
   const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
-  const glintX = useTransform(smoothX, [0, 1], [-40, 40]);
-  const glintY = useTransform(smoothY, [0, 1], [-40, 40]);
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -92,20 +119,16 @@ export function Tilt3D({
     mouseY.set(y);
   };
 
-  const handleMouseEnter = () => setIsHovered(true);
-
   const handleMouseLeave = () => {
-    setIsHovered(false);
     mouseX.set(0.5);
     mouseY.set(0.5);
   };
 
   return (
-    <div style={{ perspective: 1100 }} className="h-full">
+    <div style={{ perspective: 1400 }} className="h-full">
       <motion.div
         ref={cardRef}
         onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         style={{
           rotateX,
@@ -113,26 +136,12 @@ export function Tilt3D({
           transformStyle: "preserve-3d",
         }}
         whileHover={{ scale: scaleOnHover, y: -4 }}
-        transition={{ type: "spring", stiffness: 280, damping: 22 }}
-        className={`relative h-full will-change-transform ${className}`}
+        transition={{ duration: 0.32, ease: LUXURY_EASE }}
+        className={`group/tilt relative h-full will-change-transform precision-surface ${
+          sheen ? "optical-sheen" : ""
+        } ${className}`}
       >
         {children}
-
-        {glare && (
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
-            style={{
-              opacity: isHovered ? 1 : 0,
-              transition: "opacity 220ms ease-out",
-            }}
-          >
-            <motion.div
-              className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/[0.08]"
-              style={{ x: glintX, y: glintY }}
-            />
-          </motion.div>
-        )}
       </motion.div>
     </div>
   );

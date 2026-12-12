@@ -91,38 +91,60 @@ body {
   outline-offset: 2px;
 }
 
-/* Tactile 3D interactive buttons & optical depth hover utilities */
-.btn-3d {
+/* Tactile luxury buttons & precision optical surfaces */
+.luxury-btn {
   transform: translateY(0) translateZ(0);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 200ms ease,
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btn-3d:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px -6px rgba(0, 32, 80, 0.22);
+.luxury-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 14px 28px -10px rgba(0, 32, 80, 0.24);
 }
 
-.btn-3d:active {
-  transform: translateY(1px) scale(0.985);
-  box-shadow: 0 3px 8px -2px rgba(0, 32, 80, 0.16);
+.luxury-btn:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 4px 12px -4px rgba(0, 32, 80, 0.16);
 }
 
-.btn-3d-orange:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -6px rgba(242, 106, 33, 0.38);
+.luxury-btn-orange:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 14px 30px -10px rgba(242, 106, 33, 0.38);
 }
 
-.card-depth-hover {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+.precision-surface {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 220ms ease,
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card-depth-hover:hover {
-  transform: perspective(900px) translateY(-4px) rotateX(1.5deg);
-  box-shadow: 0 18px 38px -12px rgba(0, 32, 80, 0.14);
+.precision-surface:hover {
+  box-shadow: 0 22px 44px -18px rgba(0, 32, 80, 0.14);
+}
+
+/* Razor-clean diagonal optical glass sweep on hover */
+.optical-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.optical-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -70%;
+  width: 45%;
+  background: rgba(255, 255, 255, 0.08);
+  transform: skewX(-22deg) translateX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+}
+
+.optical-sheen:hover::after {
+  transform: skewX(-22deg) translateX(460%);
+  opacity: 1;
 }
 
 /* Reduced motion preference */

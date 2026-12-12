@@ -383,7 +383,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               role="button"
               tabIndex={0}
               onClick={() => setProcurementMode("retail")}
-              className={`card-depth-hover p-6 rounded-3xl border-2 cursor-pointer relative text-left ${
+              className={`precision-surface p-6 rounded-3xl border-2 cursor-pointer relative text-left ${
                 procurementMode === "retail"
                   ? "bg-white border-[#002050] ring-2 ring-[#002050]/10"
                   : "bg-white/80 border-[#E4E8EF] hover:border-slate-300 hover:bg-white"
@@ -434,7 +434,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               role="button"
               tabIndex={0}
               onClick={handleWholesaleToggle}
-              className={`card-depth-hover p-6 rounded-3xl border-2 cursor-pointer relative text-left ${
+              className={`precision-surface p-6 rounded-3xl border-2 cursor-pointer relative text-left ${
                 procurementMode === "wholesale" && isMerchant
                   ? "bg-white border-[#F26A21] ring-2 ring-[#F26A21]/15"
                   : "bg-white/80 border-[#E4E8EF] hover:border-slate-300 hover:bg-white"
@@ -873,7 +873,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                     suppressHydrationWarning
                     key={p.id}
                     data-ui="product-card"
-                    className="card-depth-hover group relative rounded-[2rem] bg-white border border-[#E6EAF2] hover:border-[#002050]/20 flex flex-col justify-between overflow-hidden"
+                    className="precision-surface optical-sheen group relative rounded-[2rem] bg-white border border-[#E6EAF2] hover:border-[#002050]/20 flex flex-col justify-between overflow-hidden"
                   >
                     <div>
                       {/* Studio Stage Canvas */}
@@ -1088,7 +1088,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                               mode: "single",
                             });
                           }}
-                          className="btn-3d inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-[11px] font-bold group/cta cursor-pointer"
+                          className="luxury-btn inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-[11px] font-bold group/cta cursor-pointer"
                         >
                           <ShoppingBag className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span>Single (₹{activeVariant.retailPrice || activeVariant.mrp})</span>
@@ -1108,7 +1108,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                               mode: "bulk",
                             });
                           }}
-                          className={`btn-3d inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full text-white text-[11px] font-bold cursor-pointer ${
+                          className={`luxury-btn inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-full text-white text-[11px] font-bold cursor-pointer ${
                             isMerchant
                               ? "bg-[#F26A21] hover:bg-[#D95612] group/bulk"
                               : "bg-[#001738]/80 hover:bg-[#001738]"

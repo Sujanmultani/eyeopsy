@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Toast } from "@/components/ui/Toast";
-import { Reveal } from "@/components/motion/Reveal";
-import { Tilt3D } from "@/components/motion/HoverLift";
+import { Reveal, MaskedReveal } from "@/components/motion/Reveal";
+import { PrecisionCard } from "@/components/motion/HoverLift";
 import {
   Phone,
   Mail,
@@ -96,13 +96,13 @@ export default function ContactPage() {
                 </p>
               </Reveal>
 
-              <Reveal delay={0.06}>
+              <MaskedReveal delay={0.05}>
                 <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.06]">
                   We&apos;re Here to Support Your Practice.
                 </h1>
-              </Reveal>
+              </MaskedReveal>
 
-              <Reveal delay={0.12}>
+              <Reveal delay={0.14}>
                 <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
                   Questions regarding lens-care formulations, wholesale pricing tiers, or order dispatch status? Connect directly with our Surat headquarters.
                 </p>
@@ -115,9 +115,9 @@ export default function ContactPage() {
         <section className="py-16 lg:py-24 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-              {/* LEFT: Direct Channels with 3D Tilt */}
+              {/* LEFT: Steady Precision Contact Cards */}
               <div className="lg:col-span-5 space-y-6">
-                <Tilt3D maxTilt={5} className="p-8 rounded-3xl bg-[#001738] text-white space-y-4">
+                <PrecisionCard className="p-8 rounded-3xl bg-[#001738] text-white space-y-4 optical-sheen">
                   <div className="flex items-center gap-3">
                     <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0" />
                     <h2 className="text-lg font-black text-white">
@@ -131,14 +131,16 @@ export default function ContactPage() {
                     href="https://wa.me/919909934786?text=Hello%20EYEOPSY%20Team!%20I%20have%20an%20inquiry%20regarding%20optical%20supplies."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-3d inline-flex items-center justify-between w-full px-5 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs group"
+                    className="luxury-btn inline-flex items-center justify-between w-full pl-5 pr-2.5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs group"
                   >
                     <span>Open WhatsApp Chat</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                      <ArrowRight className="w-3.5 h-3.5 text-white" />
+                    </span>
                   </a>
-                </Tilt3D>
+                </PrecisionCard>
 
-                <Tilt3D maxTilt={4} className="p-8 rounded-3xl bg-[#F5F8FC] space-y-6">
+                <PrecisionCard className="p-8 rounded-3xl bg-[#F5F8FC] space-y-6">
                   <div className="flex items-start gap-4">
                     <Phone className="w-5 h-5 text-[#002050] mt-0.5 shrink-0" />
                     <div>
@@ -183,7 +185,7 @@ export default function ContactPage() {
                       </div>
                     </div>
                   </div>
-                </Tilt3D>
+                </PrecisionCard>
               </div>
 
               {/* RIGHT: Inquiry Form */}
@@ -283,7 +285,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="btn-3d w-full py-4 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                    className="luxury-btn w-full py-4 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span>Submitting...</span>

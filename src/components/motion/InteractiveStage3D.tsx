@@ -10,6 +10,8 @@ import {
   useTransform,
 } from "framer-motion";
 
+const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 interface InteractiveStage3DProps {
   src: string;
   alt: string;
@@ -20,8 +22,8 @@ interface InteractiveStage3DProps {
 }
 
 /**
- * Interactive 3D photography stage with pointer-driven perspective rotation
- * and an elevated Z-axis optical callout layer.
+ * Machined double-bezel 3D optical photography stage with smooth aperture
+ * entrance, heavy-damped pointer depth, and glass rim elevation.
  */
 export function InteractiveStage3D({
   src,
@@ -33,18 +35,18 @@ export function InteractiveStage3D({
 }: InteractiveStage3DProps) {
   const shouldReduceMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(false);
+  const [hovered, setHovered] = useState(false);
 
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
 
-  const sx = useSpring(px, { stiffness: 210, damping: 24 });
-  const sy = useSpring(py, { stiffness: 210, damping: 24 });
+  const sx = useSpring(px, { stiffness: 140, damping: 28, mass: 1 });
+  const sy = useSpring(py, { stiffness: 140, damping: 28, mass: 1 });
 
-  const rotateX = useTransform(sy, [0, 1], [8, -8]);
-  const rotateY = useTransform(sx, [0, 1], [-8, 8]);
-  const imgX = useTransform(sx, [0, 1], [8, -8]);
-  const imgY = useTransform(sy, [0, 1], [8, -8]);
+  const rotateX = useTransform(sy, [0, 1], [4, -4]);
+  const rotateY = useTransform(sx, [0, 1], [-4, 4]);
+  const imgX = useTransform(sx, [0, 1], [6, -6]);
+  const imgY = useTransform(sy, [0, 1], [6, -6]);
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (shouldReduceMotion || !stageRef.current) return;
@@ -55,18 +57,21 @@ export function InteractiveStage3D({
   };
 
   const handleLeave = () => {
-    setActive(false);
+    setHovered(false);
     px.set(0.5);
     py.set(0.5);
   };
 
   return (
-    <div style={{ perspective: 1300 }} className="w-full">
+    <div style={{ perspective: 1500 }} className="w-full">
       <motion.div
         ref={stageRef}
         onMouseMove={handleMove}
-        onMouseEnter={() => setActive(true)}
+        onMouseEnter={() => setHovered(true)}
         onMouseLeave={handleLeave}
+        initial={shouldReduceMotion ? undefined : { opacity: 0, y: 20 }}
+        whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
         style={
           shouldReduceMotion
             ? undefined
@@ -76,33 +81,25 @@ export function InteractiveStage3D({
                 transformStyle: "preserve-3d",
               }
         }
-        whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
-        transition={{ type: "spring", stiffness: 240, damping: 22 }}
-        className={`relative ${aspectClass} w-full rounded-3xl bg-[#001738] overflow-visible select-none`}
+        whileHover={shouldReduceMotion ? undefined : { scale: 1.008 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className={`relative ${aspectClass} w-full p-2 rounded-[2rem] bg-[#002050]/[0.06] ring-1 ring-[#002050]/10 precision-surface select-none`}
       >
-        {/* Back depth rim plate (Z-depth offset) */}
+        {/* Inner Machined Optical Frame */}
         <div
-          aria-hidden="true"
-          style={
-            shouldReduceMotion
-              ? undefined
-              : { transform: "translateZ(-24px) translate(10px, 10px)" }
-          }
-          className="absolute inset-0 rounded-3xl bg-[#F26A21]/20 pointer-events-none"
-        />
-
-        {/* Primary Optical Media Surface */}
-        <div
-          style={shouldReduceMotion ? undefined : { transform: "translateZ(0px)" }}
-          className="relative w-full h-full rounded-3xl overflow-hidden bg-[#E4E8EF]"
+          style={shouldReduceMotion ? undefined : { transform: "translateZ(6px)" }}
+          className="relative w-full h-full rounded-[calc(2rem-0.5rem)] overflow-hidden bg-[#001738]"
         >
           <motion.div
+            initial={shouldReduceMotion ? undefined : { scale: 1.07 }}
+            whileInView={shouldReduceMotion ? undefined : { scale: 1.02 }}
+            viewport={{ once: true }}
             style={
               shouldReduceMotion
                 ? undefined
-                : { x: imgX, y: imgY, scale: active ? 1.06 : 1.03 }
+                : { x: imgX, y: imgY, scale: hovered ? 1.05 : 1.02 }
             }
-            transition={{ duration: 0.35, ease: "easeOut" }}
+            transition={{ duration: 0.85, ease: LUXURY_EASE }}
             className="relative w-full h-full"
           >
             <Image
@@ -115,17 +112,23 @@ export function InteractiveStage3D({
             />
           </motion.div>
 
-          {/* Subtle dark scrim only under optional bottom caption */}
+          {/* Subtle optical top glass edge highlight */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 rounded-[calc(2rem-0.5rem)] ring-1 ring-inset ring-white/20 pointer-events-none"
+          />
+
+          {/* Scrim under caption */}
           {(badge || caption) && (
-            <div className="absolute inset-x-0 bottom-0 h-28 bg-[#001738]/70 pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-28 bg-[#001738]/75 pointer-events-none" />
           )}
         </div>
 
-        {/* Floating Z-Axis Callout Layer */}
+        {/* Elevated Caption Plane */}
         {(badge || caption) && (
           <div
-            style={shouldReduceMotion ? undefined : { transform: "translateZ(34px)" }}
-            className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 pointer-events-none"
+            style={shouldReduceMotion ? undefined : { transform: "translateZ(26px)" }}
+            className="absolute inset-x-7 bottom-7 flex items-end justify-between gap-3 pointer-events-none"
           >
             <div className="text-white">
               {badge && (
@@ -134,7 +137,9 @@ export function InteractiveStage3D({
                 </span>
               )}
               {caption && (
-                <p className="text-sm font-bold text-white leading-snug">{caption}</p>
+                <p className="text-sm font-semibold text-white/95 leading-snug max-w-xs">
+                  {caption}
+                </p>
               )}
             </div>
           </div>
