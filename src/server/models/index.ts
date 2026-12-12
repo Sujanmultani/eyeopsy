@@ -20,3 +20,4 @@ export * from "./Quotation";
 export * from "./ApprovalRequest";
 export * from "./Brand";
 export * from "./ProductVersion";
+export * from "./SupportTicket";

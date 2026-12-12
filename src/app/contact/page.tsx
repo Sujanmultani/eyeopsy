@@ -44,12 +44,27 @@ export default function ContactPage() {
     setIsSubmitting(true);
     setStatusMessage(null);
 
-    // Simulate sending / opening mailto client as fallback
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setStatusMessage({
+          type: "danger",
+          text: data.error || "Could not submit your inquiry. Please try again.",
+        });
+        return;
+      }
+
       setStatusMessage({
         type: "success",
-        text: "Thank you for reaching out! Our optical accounts team will get back to your practice within 24 hours.",
+        text:
+          data.message ||
+          "Thank you for reaching out! Our optical accounts team will get back to your practice within 24 hours.",
       });
       setFormData({
         name: "",
@@ -58,7 +73,14 @@ export default function ContactPage() {
         phone: "",
         message: "",
       });
-    }, 700);
+    } catch {
+      setStatusMessage({
+        type: "danger",
+        text: "Network error while sending inquiry. Please try again or reach us on WhatsApp.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

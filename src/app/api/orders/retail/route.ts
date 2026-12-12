@@ -423,31 +423,4 @@ export const POST = withApiErrors(async (req: NextRequest) => {
       createdAt: order.createdAt,
     },
   });
-
-  return NextResponse.json({
-    success: true,
-    message: isBulk
-      ? "Your wholesale bulk purchase order has been placed successfully!"
-      : "Your order has been placed successfully!",
-    razorpayOrder: razorpayOrderPayload,
-    order: {
-      id: order._id.toString(),
-      orderNo,
-      orderMode: validated.orderMode,
-      productName: resolvedName,
-      variantLabel: resolvedLabel,
-      variantSku: resolvedSku,
-      qty,
-      unitPrice: unitPricePaise / 100,
-      grandTotal: grandTotalPaise / 100,
-      grandTotalPaise,
-      paymentMethod: validated.paymentMethod,
-      paymentStatus,
-      status: orderStatus,
-      customer: validated.customer,
-      shippingAddress: validated.shippingAddress,
-      estimatedDelivery: isBulk ? "3-5 Business Days (Express Cargo)" : "3-5 Business Days",
-      createdAt: order.createdAt,
-    },
-  });
 });

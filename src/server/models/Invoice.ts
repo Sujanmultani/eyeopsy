@@ -63,7 +63,7 @@ export interface IInvoice extends Document {
   invoiceNo: string;
   type: InvoiceType;
   orderId?: mongoose.Types.ObjectId;
-  merchantId: mongoose.Types.ObjectId;
+  merchantId?: mongoose.Types.ObjectId;
   originalInvoiceId?: mongoose.Types.ObjectId;
   immutableSnapshot?: IInvoiceSnapshot;
   externalBill?: IExternalBill;
@@ -169,7 +169,7 @@ const InvoiceSchema = new Schema<IInvoice>(
     merchantId: {
       type: Schema.Types.ObjectId,
       ref: "Merchant",
-      required: true,
+      required: false,
       index: true,
     },
     originalInvoiceId: {

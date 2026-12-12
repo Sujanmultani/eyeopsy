@@ -589,6 +589,14 @@ function CheckoutContent() {
               </button>
 
               <Link
+                href="/orders"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold transition-colors shadow-sm"
+              >
+                <span>Track Order &amp; Invoice</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+
+              <Link
                 href="/products"
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#002050] hover:bg-[#002F6C] text-white text-xs font-bold transition-colors shadow-sm"
               >

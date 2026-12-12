@@ -4,6 +4,9 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "@/server/lib/db";
 import { Order } from "@/server/models/Order";
 import { Payment } from "@/server/models/Payment";
+import { StockSummary } from "@/server/models/StockSummary";
+import { StockLedger } from "@/server/models/StockLedger";
+import { createInvoiceForOrder } from "@/server/services/invoices";
 import { sendEmail } from "@/server/lib/email";
 import { logAudit } from "@/server/lib/audit";
 import { withApiErrors } from "@/server/lib/errors";
@@ -94,6 +97,53 @@ export const POST = withApiErrors(async (req: NextRequest) => {
     });
   } catch (err) {
     console.warn("Failed to create Payment ledger entry for retail order:", err);
+  }
+
+  // 3b. Idempotent Inventory Deduction (if StockSummary tracks this SKU)
+  try {
+    const alreadyDeducted = await StockLedger.findOne({
+      refType: "order",
+      refId: order._id.toString(),
+      type: "sale",
+    }).lean();
+
+    if (!alreadyDeducted) {
+      for (const line of order.lines) {
+        const updatedSummary = await StockSummary.findOneAndUpdate(
+          { variantSku: line.variantSku, available: { $gte: line.qty } },
+          { $inc: { available: -line.qty } },
+          { new: true }
+        );
+        if (updatedSummary) {
+          await StockLedger.create({
+            productId: line.productId,
+            variantSku: line.variantSku,
+            type: "sale",
+            qty: -line.qty,
+            balanceAfter: updatedSummary.available,
+            refType: "order",
+            refId: order._id.toString(),
+            reason: `Retail/Direct Order ${order.orderNo}`,
+            actorId: order.customer?.email || "consumer",
+            actorRole: "consumer",
+          });
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Retail stock deduction skipped/failed:", err);
+  }
+
+  // 3c. Auto-Generate GST Tax Invoice Snapshot (best-effort)
+  let generatedInvoice: { id: string; invoiceNo: string } | null = null;
+  try {
+    const inv = await createInvoiceForOrder(order);
+    generatedInvoice = {
+      id: inv._id.toString(),
+      invoiceNo: inv.invoiceNo,
+    };
+  } catch (err) {
+    console.warn("Failed to auto-generate GST invoice for retail order:", err);
   }
 
   // 4. Audit Log
@@ -188,6 +238,7 @@ export const POST = withApiErrors(async (req: NextRequest) => {
   return NextResponse.json({
     success: true,
     message: "Payment verified successfully",
+    invoice: generatedInvoice,
     order: {
       id: order._id.toString(),
       orderNo: order.orderNo,

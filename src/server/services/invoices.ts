@@ -67,17 +67,24 @@ export async function createInvoiceForOrder(
     return existing;
   }
 
-  // 2. Fetch Buyer (Merchant) profile
-  const merchantQuery = Merchant.findById(order.merchantId);
-  if (session) merchantQuery.session(session);
-  const merchant = await merchantQuery;
+  // 2. Fetch Buyer (Merchant or Retail Customer) profile
+  let merchant = null;
+  if (order.merchantId) {
+    const merchantQuery = Merchant.findById(order.merchantId);
+    if (session) merchantQuery.session(session);
+    merchant = await merchantQuery;
+  }
 
-  if (!merchant) {
-    throw new Error(`Merchant not found for order ${order._id}`);
+  if (!merchant && !order.customer) {
+    throw new Error(`Buyer details not found for order ${order._id}`);
   }
 
   const seller = getSellerDetails();
-  const buyerState = (order.shippingAddress?.state || merchant.address.state || "Karnataka").trim();
+  const buyerState = (
+    order.shippingAddress?.state ||
+    merchant?.address.state ||
+    "Gujarat"
+  ).trim();
   const isIntraState = buyerState.toLowerCase() === seller.state.trim().toLowerCase();
 
   // 3. Compute tax line snapshots
@@ -127,15 +134,19 @@ export async function createInvoiceForOrder(
   const computedNet = subtotalPaise - discountPaise + totalCgstPaise + totalSgstPaise + totalIgstPaise + (order.shippingPaise || 0);
   const roundOffPaise = grandTotalPaise - computedNet;
 
+  const buyerAddress = order.shippingAddress
+    ? `${order.shippingAddress.line1}, ${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shippingAddress.pin}`
+    : merchant
+    ? `${merchant.address.line1}, ${merchant.address.city}, ${merchant.address.state} - ${merchant.address.pin}`
+    : buyerState;
+
   const snapshot: IInvoiceSnapshot = {
     seller,
     buyer: {
-      name: merchant.businessName,
-      companyName: merchant.businessName,
-      gstin: merchant.gstin || undefined,
-      address: order.shippingAddress
-        ? `${order.shippingAddress.line1}, ${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shippingAddress.pin}`
-        : `${merchant.address.line1}, ${merchant.address.city}, ${merchant.address.state} - ${merchant.address.pin}`,
+      name: merchant?.businessName || order.customer?.businessName || order.customer?.name || "Retail Customer",
+      companyName: merchant?.businessName || order.customer?.businessName || undefined,
+      gstin: merchant?.gstin || order.customer?.gstin || undefined,
+      address: buyerAddress,
       state: buyerState,
     },
     placeOfSupply: buyerState,
@@ -151,7 +162,7 @@ export async function createInvoiceForOrder(
     terms: [
       "1. Goods once dispatched can only be returned in accordance with EYEOPSY return policy.",
       "2. All payments are strictly in INR via approved payment gateways.",
-      "3. Subject to jurisdiction of Bangalore courts only.",
+      "3. Subject to jurisdiction of Surat, Gujarat courts.",
     ],
   };
 
@@ -166,7 +177,7 @@ export async function createInvoiceForOrder(
         invoiceNo,
         type: "invoice",
         orderId: order._id,
-        merchantId: order.merchantId,
+        ...(order.merchantId ? { merchantId: order.merchantId } : {}),
         immutableSnapshot: snapshot,
       },
     ],

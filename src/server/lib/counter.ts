@@ -91,3 +91,14 @@ export async function generateQuotationNumber(
   return `EOP-QTN-${dateStr}-${padded}`;
 }
 
+export async function generateTicketNumber(
+  session?: mongoose.ClientSession,
+  date: Date = new Date()
+): Promise<string> {
+  const dateStr = date.toISOString().slice(0, 10).replace(/-/g, "");
+  const key = `TKT-${dateStr}`;
+  const seq = await getNextSequence(key, session);
+  const padded = String(seq).padStart(4, "0");
+  return `TKT-${dateStr}-${padded}`;
+}
+

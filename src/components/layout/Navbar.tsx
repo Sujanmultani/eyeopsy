@@ -23,8 +23,7 @@ export function Navbar() {
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Products", href: "/products" },
-    { label: "Single Buy (1+)", href: "/checkout?mode=single" },
-    { label: "Bulk Purchase (50+)", href: "/checkout?mode=bulk" },
+    { label: "Track Order", href: "/orders" },
     { label: "About Us", href: "/about" },
     { label: "Contact", href: "/contact" },
   ];

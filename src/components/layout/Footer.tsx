@@ -85,12 +85,12 @@ export function Footer() {
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <Link href="/products" className="text-slate-300 hover:text-white transition-colors">
-                  LENZGLOW™ Standard Spray
+                  LENZGLOW™ PEARL &amp; MAGIC BLUE
                 </Link>
               </li>
               <li>
                 <Link href="/products" className="text-slate-300 hover:text-white transition-colors">
-                  LENZGLOW™ PLUS Multi-Surface
+                  LENZGLOW™ LENZ PRO (Premium)
                 </Link>
               </li>
               <li>
@@ -125,6 +125,11 @@ export function Footer() {
               <li>
                 <Link href="/login" className="text-slate-300 hover:text-white transition-colors">
                   Account Sign In (Retail &amp; Merchant)
+                </Link>
+              </li>
+              <li>
+                <Link href="/orders" className="text-slate-300 hover:text-white transition-colors">
+                  Track Order &amp; Invoices
                 </Link>
               </li>
               <li>
