@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Toast } from "@/components/ui/Toast";
+import { Reveal } from "@/components/motion/Reveal";
+import { Tilt3D } from "@/components/motion/HoverLift";
 import {
   Phone,
   Mail,
@@ -88,17 +90,23 @@ export default function ContactPage() {
         <section className="py-16 lg:py-24 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl space-y-4">
-              <p className="text-sm font-bold text-[#F26A21]">
-                Direct Support &amp; Dispensary Desk
-              </p>
+              <Reveal>
+                <p className="text-sm font-bold text-[#F26A21]">
+                  Direct Support &amp; Dispensary Desk
+                </p>
+              </Reveal>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.06]">
-                We&apos;re Here to Support Your Practice.
-              </h1>
+              <Reveal delay={0.06}>
+                <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.06]">
+                  We&apos;re Here to Support Your Practice.
+                </h1>
+              </Reveal>
 
-              <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
-                Questions regarding lens-care formulations, wholesale pricing tiers, or order dispatch status? Connect directly with our Surat headquarters.
-              </p>
+              <Reveal delay={0.12}>
+                <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
+                  Questions regarding lens-care formulations, wholesale pricing tiers, or order dispatch status? Connect directly with our Surat headquarters.
+                </p>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -107,9 +115,9 @@ export default function ContactPage() {
         <section className="py-16 lg:py-24 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-              {/* LEFT: Direct Channels */}
+              {/* LEFT: Direct Channels with 3D Tilt */}
               <div className="lg:col-span-5 space-y-6">
-                <div className="p-8 rounded-3xl bg-[#001738] text-white space-y-4">
+                <Tilt3D maxTilt={5} className="p-8 rounded-3xl bg-[#001738] text-white space-y-4">
                   <div className="flex items-center gap-3">
                     <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0" />
                     <h2 className="text-lg font-black text-white">
@@ -123,14 +131,14 @@ export default function ContactPage() {
                     href="https://wa.me/919909934786?text=Hello%20EYEOPSY%20Team!%20I%20have%20an%20inquiry%20regarding%20optical%20supplies."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-between w-full px-5 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors"
+                    className="btn-3d inline-flex items-center justify-between w-full px-5 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs group"
                   >
                     <span>Open WhatsApp Chat</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </a>
-                </div>
+                </Tilt3D>
 
-                <div className="p-8 rounded-3xl bg-[#F5F8FC] space-y-6">
+                <Tilt3D maxTilt={4} className="p-8 rounded-3xl bg-[#F5F8FC] space-y-6">
                   <div className="flex items-start gap-4">
                     <Phone className="w-5 h-5 text-[#002050] mt-0.5 shrink-0" />
                     <div>
@@ -141,7 +149,7 @@ export default function ContactPage() {
                         +91 99099 34786
                       </div>
                       <div className="text-xs text-[#44546C] mt-0.5">
-                        Mon – Sat: 8:30 AM – 8:30 PM IST
+                        Mon to Sat: 8:30 AM to 8:30 PM IST
                       </div>
                     </div>
                   </div>
@@ -171,15 +179,15 @@ export default function ContactPage() {
                         EYEOPSY
                       </div>
                       <div className="text-xs text-[#44546C] mt-0.5 leading-relaxed">
-                        113P/114, Shiv Society, Mandvi, Surat, Gujarat – 394160, India.
+                        113P/114, Shiv Society, Mandvi, Surat, Gujarat 394160, India.
                       </div>
                     </div>
                   </div>
-                </div>
+                </Tilt3D>
               </div>
 
               {/* RIGHT: Inquiry Form */}
-              <div className="lg:col-span-7 p-8 sm:p-10 rounded-3xl bg-[#F5F8FC]">
+              <Reveal delay={0.08} className="lg:col-span-7 p-8 sm:p-10 rounded-3xl bg-[#F5F8FC]">
                 <div className="mb-6">
                   <h2 className="text-2xl font-black text-[#002050] tracking-tight">
                     Send a Dispensary or Product Inquiry
@@ -275,7 +283,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm transition-colors active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                    className="btn-3d w-full py-4 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span>Submitting...</span>
@@ -287,7 +295,7 @@ export default function ContactPage() {
                     )}
                   </button>
                 </form>
-              </div>
+              </Reveal>
             </div>
           </div>
         </section>

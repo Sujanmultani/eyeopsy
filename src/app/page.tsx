@@ -1,10 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroParallaxImage } from "@/components/home/HeroParallaxImage";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { Reveal } from "@/components/motion/Reveal";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { HoverLift, Tilt3D } from "@/components/motion/HoverLift";
+import { InteractiveStage3D } from "@/components/motion/InteractiveStage3D";
 import {
   ArrowRight,
   CheckCircle2,
@@ -114,48 +116,56 @@ export default function HomePage() {
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 py-16 sm:py-24">
             <div className="max-w-xl lg:max-w-[540px] space-y-6">
-              <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-black tracking-[-0.03em] leading-[1.04] text-[#002050]">
-                Your Lenses Deserve{" "}
-                <span className="text-[#F26A21]">Clearer Care.</span>
-              </h1>
+              <Reveal yOffset={16}>
+                <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-black tracking-[-0.03em] leading-[1.04] text-[#002050]">
+                  Your Lenses Deserve{" "}
+                  <span className="text-[#F26A21]">Clearer Care.</span>
+                </h1>
+              </Reveal>
 
-              <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-lg">
-                Clinical lens cleaning formulations engineered for multi-layer anti-reflective coatings — available for single retail bottles and wholesale optical dispensaries across India.
-              </p>
+              <Reveal delay={0.08} yOffset={14}>
+                <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-lg">
+                  Clinical lens cleaning formulations engineered for multi-layer anti-reflective coatings, available for single retail bottles and wholesale optical dispensaries across India.
+                </p>
+              </Reveal>
 
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <Link
-                  href="/checkout?mode=single&sku=LZG-PEARL-50ML"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm transition-colors active:scale-[0.98]"
-                >
-                  <ShoppingBag className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Buy Single Bottle (₹99)</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+              <Reveal delay={0.16} yOffset={14}>
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <Link
+                    href="/checkout?mode=single&sku=LZG-PEARL-50ML"
+                    className="btn-3d inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm group"
+                  >
+                    <ShoppingBag className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Buy Single Bottle (₹99)</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
 
-                <Link
-                  href="/checkout?mode=bulk&sku=LZG-PEARL-100ML"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-sm transition-colors active:scale-[0.98]"
-                >
-                  <Store className="w-4 h-4 text-white shrink-0" />
-                  <span>Bulk Dispensary Order (50+)</span>
-                </Link>
-              </div>
+                  <Link
+                    href="/checkout?mode=bulk&sku=LZG-PEARL-100ML"
+                    className="btn-3d btn-3d-orange inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-sm"
+                  >
+                    <Store className="w-4 h-4 text-white shrink-0" />
+                    <span>Bulk Dispensary Order (50+)</span>
+                  </Link>
+                </div>
+              </Reveal>
 
-              <div className="text-sm text-[#44546C] flex items-center gap-2 pt-1">
-                <span>Optical dispensary or clinic?</span>
-                <Link
-                  href="/login"
-                  className="font-bold text-[#002050] hover:text-[#F26A21] underline transition-colors"
-                >
-                  Merchant Portal Sign-In &rarr;
-                </Link>
-              </div>
+              <Reveal delay={0.22} yOffset={10}>
+                <div className="text-sm text-[#44546C] flex items-center gap-2 pt-1">
+                  <span>Optical dispensary or clinic?</span>
+                  <Link
+                    href="/login"
+                    className="font-bold text-[#002050] hover:text-[#F26A21] underline transition-colors"
+                  >
+                    Merchant Portal Sign-In &rarr;
+                  </Link>
+                </div>
+              </Reveal>
             </div>
           </div>
         </section>
 
-        {/* 2. AVAILABLE FORMULATIONS (Tonal separation, flat cards, bottom-aligned CTAs) */}
+        {/* 2. AVAILABLE FORMULATIONS (Interactive 3D Tilt Cards + Staggered Entry) */}
         <section className="py-24 lg:py-32 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
@@ -164,109 +174,111 @@ export default function HomePage() {
                   LENZGLOW™ Formulations
                 </h2>
                 <p className="text-base text-[#44546C] mt-3 leading-relaxed">
-                  Deionized water and gentle micellar agents with zero alcohol and zero ammonia — built to keep spectacle coatings intact.
+                  Deionized water and gentle micellar agents with zero alcohol and zero ammonia, built to keep spectacle coatings intact.
                 </p>
               </div>
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 text-sm font-bold text-[#002050] hover:text-[#F26A21] transition-colors shrink-0"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#002050] hover:text-[#F26A21] transition-colors shrink-0 group"
               >
                 <span>Compare all 6 variants &amp; sizes</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </Reveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
               {products.map((p) => (
-                <div
-                  key={p.sku}
-                  className={`p-8 rounded-3xl flex flex-col justify-between transition-colors ${
-                    p.featured
-                      ? "bg-[#002050] text-white"
-                      : "bg-white text-[#44546C]"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-5 tabular-nums text-xs font-bold">
-                      <span
-                        className={`px-3 py-1 rounded-full ${
+                <StaggerItem key={p.sku} className="h-full">
+                  <Tilt3D
+                    maxTilt={6}
+                    className={`p-8 rounded-3xl flex flex-col justify-between transition-colors ${
+                      p.featured
+                        ? "bg-[#002050] text-white"
+                        : "bg-white text-[#44546C]"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-5 tabular-nums text-xs font-bold">
+                        <span
+                          className={`px-3 py-1 rounded-full ${
+                            p.featured
+                              ? "bg-[#F26A21] text-white"
+                              : "bg-[#F5F8FC] text-[#002050]"
+                          }`}
+                        >
+                          {p.size} &bull; {p.sprays}
+                        </span>
+                        <span className={p.featured ? "text-slate-300" : "text-[#6B7A90]"}>
+                          {p.sku}
+                        </span>
+                      </div>
+
+                      <h3
+                        className={`text-xl font-black tracking-tight ${
+                          p.featured ? "text-white" : "text-[#002050]"
+                        }`}
+                      >
+                        {p.name}
+                      </h3>
+                      <p
+                        className={`text-xs font-semibold mt-1.5 ${
+                          p.featured ? "text-[#FFA372]" : "text-[#F26A21]"
+                        }`}
+                      >
+                        {p.tagline}
+                      </p>
+
+                      <div
+                        className={`mt-6 mb-4 text-4xl font-black tabular-nums tracking-tight ${
+                          p.featured ? "text-white" : "text-[#002050]"
+                        }`}
+                      >
+                        {p.mrp}
+                        <span
+                          className={`text-xs font-normal ml-1.5 ${
+                            p.featured ? "text-slate-300" : "text-[#6B7A90]"
+                          }`}
+                        >
+                          MRP / bottle
+                        </span>
+                      </div>
+
+                      <p
+                        className={`text-sm leading-relaxed ${
+                          p.featured ? "text-slate-200" : "text-[#44546C]"
+                        }`}
+                      >
+                        {p.desc}
+                      </p>
+                    </div>
+
+                    <div className="mt-8 pt-6 grid grid-cols-2 gap-2.5">
+                      <Link
+                        href={`/checkout?sku=${p.sku}&mode=single`}
+                        className={`btn-3d inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold ${
                           p.featured
-                            ? "bg-[#F26A21] text-white"
-                            : "bg-[#F5F8FC] text-[#002050]"
+                            ? "bg-white text-[#002050] hover:bg-[#F5F8FC]"
+                            : "bg-[#F5F8FC] text-[#002050] hover:bg-[#E4E8EF]"
                         }`}
                       >
-                        {p.size} &bull; {p.sprays}
-                      </span>
-                      <span className={p.featured ? "text-slate-300" : "text-[#6B7A90]"}>
-                        {p.sku}
-                      </span>
-                    </div>
+                        <span>Single ({p.mrp})</span>
+                      </Link>
 
-                    <h3
-                      className={`text-xl font-black tracking-tight ${
-                        p.featured ? "text-white" : "text-[#002050]"
-                      }`}
-                    >
-                      {p.name}
-                    </h3>
-                    <p
-                      className={`text-xs font-semibold mt-1.5 ${
-                        p.featured ? "text-[#FFA372]" : "text-[#F26A21]"
-                      }`}
-                    >
-                      {p.tagline}
-                    </p>
-
-                    <div
-                      className={`mt-6 mb-4 text-4xl font-black tabular-nums tracking-tight ${
-                        p.featured ? "text-white" : "text-[#002050]"
-                      }`}
-                    >
-                      {p.mrp}
-                      <span
-                        className={`text-xs font-normal ml-1.5 ${
-                          p.featured ? "text-slate-300" : "text-[#6B7A90]"
-                        }`}
+                      <Link
+                        href={`/checkout?sku=${p.sku}&mode=bulk`}
+                        className="btn-3d btn-3d-orange inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold"
                       >
-                        MRP / bottle
-                      </span>
+                        <span>Bulk (50+)</span>
+                      </Link>
                     </div>
-
-                    <p
-                      className={`text-sm leading-relaxed ${
-                        p.featured ? "text-slate-200" : "text-[#44546C]"
-                      }`}
-                    >
-                      {p.desc}
-                    </p>
-                  </div>
-
-                  <div className="mt-8 pt-6 grid grid-cols-2 gap-2.5">
-                    <Link
-                      href={`/checkout?sku=${p.sku}&mode=single`}
-                      className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold transition-colors ${
-                        p.featured
-                          ? "bg-white text-[#002050] hover:bg-[#F5F8FC]"
-                          : "bg-[#F5F8FC] text-[#002050] hover:bg-[#E4E8EF]"
-                      }`}
-                    >
-                      <span>Single ({p.mrp})</span>
-                    </Link>
-
-                    <Link
-                      href={`/checkout?sku=${p.sku}&mode=bulk`}
-                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold transition-colors"
-                    >
-                      <span>Bulk (50+)</span>
-                    </Link>
-                  </div>
-                </div>
+                  </Tilt3D>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         </section>
 
-        {/* 3. TWO WAYS TO ORDER (Asymmetric 12-Col Editorial Split) */}
+        {/* 3. TWO WAYS TO ORDER (3D Tilt Buying Channels) */}
         <section className="py-24 lg:py-32 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -280,17 +292,16 @@ export default function HomePage() {
                 <div className="pt-2">
                   <Link
                     href="/orders"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#002050] hover:text-[#F26A21] transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#002050] hover:text-[#F26A21] transition-colors group"
                   >
                     <span>Already placed an order? Track here</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </Link>
                 </div>
               </Reveal>
 
               <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                {/* Retail */}
-                <div className="p-8 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between">
+                <Tilt3D maxTilt={5} className="p-8 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between">
                   <div>
                     <span className="text-xs font-bold text-[#2C4868] block mb-2">
                       Retail &bull; 1+ Bottles
@@ -321,10 +332,10 @@ export default function HomePage() {
                   <div className="mt-8 space-y-3">
                     <Link
                       href="/checkout?mode=single"
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm transition-colors"
+                      className="btn-3d w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#002050] hover:bg-[#003882] text-white font-bold text-sm group"
                     >
                       <span>Buy Single Bottle Online</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                     <div className="flex items-center justify-between text-xs font-bold px-1">
                       <Link href="/products" className="text-[#44546C] hover:text-[#002050]">
@@ -335,10 +346,9 @@ export default function HomePage() {
                       </Link>
                     </div>
                   </div>
-                </div>
+                </Tilt3D>
 
-                {/* Wholesale */}
-                <div className="p-8 rounded-3xl bg-[#001738] text-white flex flex-col justify-between">
+                <Tilt3D maxTilt={5} className="p-8 rounded-3xl bg-[#001738] text-white flex flex-col justify-between">
                   <div>
                     <span className="text-xs font-bold text-[#FFA372] block mb-2">
                       B2B Wholesale &bull; 50+ MOQ
@@ -369,10 +379,10 @@ export default function HomePage() {
                   <div className="mt-8 space-y-3">
                     <Link
                       href="/checkout?mode=bulk"
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-sm transition-colors"
+                      className="btn-3d btn-3d-orange w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-sm group"
                     >
                       <span>Bulk Purchase Online (50+)</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                     <div className="flex items-center justify-between text-xs font-bold px-1">
                       <Link href="/merchant/signup" className="text-[#FFA372] hover:underline">
@@ -383,26 +393,23 @@ export default function HomePage() {
                       </Link>
                     </div>
                   </div>
-                </div>
+                </Tilt3D>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 4. REAL PHOTOGRAPH + USAGE PROTOCOL (No 01/02/03 card grid!) */}
+        {/* 4. INTERACTIVE 3D BOTTLE STAGE + USAGE PROTOCOL */}
         <section className="py-24 lg:py-32 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-5">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-[#E4E8EF]">
-                  <Image
-                    src="/images/lenzglow-hero-pedestal.jpg"
-                    alt="LENZGLOW optical lens cleaning spray bottle"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
-                  />
-                </div>
+                <InteractiveStage3D
+                  src="/images/lenzglow-hero-pedestal.jpg"
+                  alt="LENZGLOW optical lens cleaning spray bottle"
+                  badge="LENZGLOW™"
+                  caption="Micro-atomizer mist engineered for delicate anti-reflective coatings."
+                />
               </div>
 
               <div className="lg:col-span-7 space-y-8">
@@ -415,40 +422,46 @@ export default function HomePage() {
                   </p>
                 </Reveal>
 
-                <ol className="space-y-6">
-                  <li className="p-6 rounded-2xl bg-white">
-                    <h3 className="text-lg font-black text-[#002050] mb-1.5">
-                      1. Apply a light mist from 4–6 inches
-                    </h3>
-                    <p className="text-sm text-[#44546C] leading-relaxed">
-                      One spray on each lens surface wets facial oils and dust evenly without soaking nose pads or metal hinges.
-                    </p>
-                  </li>
+                <Stagger className="space-y-4">
+                  <StaggerItem>
+                    <HoverLift className="card-depth-hover p-6 rounded-2xl bg-white">
+                      <h3 className="text-lg font-black text-[#002050] mb-1.5">
+                        1. Apply a light mist from 4 to 6 inches
+                      </h3>
+                      <p className="text-sm text-[#44546C] leading-relaxed">
+                        One spray on each lens surface wets facial oils and dust evenly without soaking nose pads or metal hinges.
+                      </p>
+                    </HoverLift>
+                  </StaggerItem>
 
-                  <li className="p-6 rounded-2xl bg-white">
-                    <h3 className="text-lg font-black text-[#002050] mb-1.5">
-                      2. Wipe gently with clean optical microfiber
-                    </h3>
-                    <p className="text-sm text-[#44546C] leading-relaxed">
-                      Smooth circular strokes lift smudges without dragging grit across anti-reflective layers; avoid paper tissues or clothing.
-                    </p>
-                  </li>
+                  <StaggerItem>
+                    <HoverLift className="card-depth-hover p-6 rounded-2xl bg-white">
+                      <h3 className="text-lg font-black text-[#002050] mb-1.5">
+                        2. Wipe gently with clean optical microfiber
+                      </h3>
+                      <p className="text-sm text-[#44546C] leading-relaxed">
+                        Smooth circular strokes lift smudges without dragging grit across anti-reflective layers; avoid paper tissues or clothing.
+                      </p>
+                    </HoverLift>
+                  </StaggerItem>
 
-                  <li className="p-6 rounded-2xl bg-white">
-                    <h3 className="text-lg font-black text-[#002050] mb-1.5">
-                      3. Dry clear with an anti-static finish
-                    </h3>
-                    <p className="text-sm text-[#44546C] leading-relaxed">
-                      Leaves zero rainbow glare streaks while slowing airborne dust attraction through the workday.
-                    </p>
-                  </li>
-                </ol>
+                  <StaggerItem>
+                    <HoverLift className="card-depth-hover p-6 rounded-2xl bg-white">
+                      <h3 className="text-lg font-black text-[#002050] mb-1.5">
+                        3. Dry clear with an anti-static finish
+                      </h3>
+                      <p className="text-sm text-[#44546C] leading-relaxed">
+                        Leaves zero rainbow glare streaks while slowing airborne dust attraction through the workday.
+                      </p>
+                    </HoverLift>
+                  </StaggerItem>
+                </Stagger>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 5. CLINICAL STANDARDS (2x2 Editorial Grid — no icon boxes) */}
+        {/* 5. CLINICAL STANDARDS (Staggered 3D Lift Cards) */}
         <section className="py-24 lg:py-32 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="max-w-2xl mb-14">
@@ -460,18 +473,20 @@ export default function HomePage() {
               </p>
             </Reveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
               {clinicalStandards.map((item) => (
-                <div key={item.title} className="p-8 rounded-3xl bg-[#F5F8FC]">
-                  <h3 className="text-xl font-black text-[#002050] mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-[#44546C] leading-relaxed max-w-prose">
-                    {item.body}
-                  </p>
-                </div>
+                <StaggerItem key={item.title} className="h-full">
+                  <Tilt3D maxTilt={4} className="p-8 rounded-3xl bg-[#F5F8FC] h-full">
+                    <h3 className="text-xl font-black text-[#002050] mb-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#44546C] leading-relaxed max-w-prose">
+                      {item.body}
+                    </p>
+                  </Tilt3D>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         </section>
 
@@ -488,9 +503,9 @@ export default function HomePage() {
                 </p>
               </Reveal>
 
-              <div className="lg:col-span-8 p-6 sm:p-8 rounded-3xl bg-white">
+              <Reveal delay={0.08} className="lg:col-span-8 p-6 sm:p-8 rounded-3xl bg-white">
                 <FaqAccordion items={faqs} />
-              </div>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -498,26 +513,26 @@ export default function HomePage() {
         {/* 7. CLOSING CALL TO ACTION */}
         <section className="py-20 lg:py-24 bg-[#001738] text-white">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-2xl">
+            <Reveal className="space-y-3 max-w-2xl">
               <h2 className="text-3xl sm:text-4xl font-black text-white tracking-[-0.02em]">
                 Protect Your Vision with LENZGLOW™
               </h2>
               <p className="text-base text-slate-300 leading-relaxed">
                 Order individual bottles for everyday eyewear care, or register your optical store to access direct wholesale pricing and GST invoicing.
               </p>
-            </div>
+            </Reveal>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-sm transition-colors"
+                className="btn-3d btn-3d-orange inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white font-bold text-sm group"
               >
                 <span>Buy Single Bottle (₹99)</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
               <Link
                 href="/merchant/signup"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition-colors"
+                className="btn-3d inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm"
               >
                 <span>Register Optical Store</span>
               </Link>
