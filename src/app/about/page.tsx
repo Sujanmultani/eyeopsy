@@ -443,70 +443,72 @@ export default function AboutPage() {
               </div>
             </Reveal>
 
-            <Tilt3D maxTilt={4} className="lg:col-span-6 p-8 sm:p-10 rounded-3xl bg-white space-y-6">
-              <div>
-                <h3 className="text-2xl font-black text-[#002050]">
-                  Get in Touch with EYEOPSY
-                </h3>
-                <p className="text-sm text-[#44546C] mt-1">
-                  We are here to assist with products, optical advice, and orders.
-                </p>
-              </div>
-
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+            <div className="lg:col-span-6">
+              <Tilt3D maxTilt={4} className="p-8 sm:p-10 rounded-3xl bg-white space-y-6">
                 <div>
-                  <dt className="font-bold text-[#002050] mb-1">Eyeopsy Support</dt>
-                  <dd>
-                    <a
-                      href="mailto:eyeopsysupport@gmail.com"
-                      className="text-[#F26A21] font-bold hover:underline break-all"
-                    >
-                      eyeopsysupport@gmail.com
-                    </a>
-                    <span className="text-xs text-[#6B7A90] block mt-0.5">
-                      Primary Customer Care
-                    </span>
-                  </dd>
+                  <h3 className="text-2xl font-black text-[#002050]">
+                    Get in Touch with EYEOPSY
+                  </h3>
+                  <p className="text-sm text-[#44546C] mt-1">
+                    We are here to assist with products, optical advice, and orders.
+                  </p>
                 </div>
 
-                <div>
-                  <dt className="font-bold text-[#002050] mb-1">LENZGLOW Support</dt>
-                  <dd>
-                    <a
-                      href="mailto:lenzglowteam@gmail.com"
-                      className="text-[#002050] font-bold hover:underline break-all"
-                    >
-                      lenzglowteam@gmail.com
-                    </a>
-                    <span className="text-xs text-[#6B7A90] block mt-0.5">
-                      Lens-Care Queries
-                    </span>
-                  </dd>
-                </div>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+                  <div>
+                    <dt className="font-bold text-[#002050] mb-1">Eyeopsy Support</dt>
+                    <dd>
+                      <a
+                        href="mailto:eyeopsysupport@gmail.com"
+                        className="text-[#F26A21] font-bold hover:underline break-all"
+                      >
+                        eyeopsysupport@gmail.com
+                      </a>
+                      <span className="text-xs text-[#6B7A90] block mt-0.5">
+                        Primary Customer Care
+                      </span>
+                    </dd>
+                  </div>
 
-                <div>
-                  <dt className="font-bold text-[#002050] mb-1">Helpline &amp; WhatsApp</dt>
-                  <dd>
-                    <a
-                      href="tel:+919909934786"
-                      className="text-[#002050] font-bold hover:underline tabular-nums"
-                    >
-                      +91 99099 34786
-                    </a>
-                    <span className="text-xs text-[#6B7A90] block mt-0.5">
-                      Mon to Sat, 8:30 AM to 8:30 PM IST
-                    </span>
-                  </dd>
-                </div>
+                  <div>
+                    <dt className="font-bold text-[#002050] mb-1">LENZGLOW Support</dt>
+                    <dd>
+                      <a
+                        href="mailto:lenzglowteam@gmail.com"
+                        className="text-[#002050] font-bold hover:underline break-all"
+                      >
+                        lenzglowteam@gmail.com
+                      </a>
+                      <span className="text-xs text-[#6B7A90] block mt-0.5">
+                        Lens-Care Queries
+                      </span>
+                    </dd>
+                  </div>
 
-                <div>
-                  <dt className="font-bold text-[#002050] mb-1">Registered Address</dt>
-                  <dd className="text-xs text-[#44546C] leading-relaxed">
-                    113P/114, Shiv Society, Mandvi, Surat, Gujarat 394160, India.
-                  </dd>
-                </div>
-              </dl>
-            </Tilt3D>
+                  <div>
+                    <dt className="font-bold text-[#002050] mb-1">Helpline &amp; WhatsApp</dt>
+                    <dd>
+                      <a
+                        href="tel:+919909934786"
+                        className="text-[#002050] font-bold hover:underline tabular-nums"
+                      >
+                        +91 99099 34786
+                      </a>
+                      <span className="text-xs text-[#6B7A90] block mt-0.5">
+                        Mon to Sat, 8:30 AM to 8:30 PM IST
+                      </span>
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt className="font-bold text-[#002050] mb-1">Registered Address</dt>
+                    <dd className="text-xs text-[#44546C] leading-relaxed">
+                      113P/114, Shiv Society, Mandvi, Surat, Gujarat 394160, India.
+                    </dd>
+                  </div>
+                </dl>
+              </Tilt3D>
+            </div>
           </div>
         </section>
       </main>
