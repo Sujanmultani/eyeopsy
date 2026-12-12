@@ -69,9 +69,9 @@ export function InteractiveStage3D({
         onMouseMove={handleMove}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={handleLeave}
-        initial={shouldReduceMotion ? undefined : { opacity: 0, y: 20 }}
+        initial={shouldReduceMotion ? undefined : { opacity: 0, y: 12 }}
         whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-60px" }}
+        viewport={{ once: true, amount: 0.1 }}
         style={
           shouldReduceMotion
             ? undefined
@@ -82,7 +82,7 @@ export function InteractiveStage3D({
               }
         }
         whileHover={shouldReduceMotion ? undefined : { scale: 1.008 }}
-        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        transition={{ duration: 0.5, ease: LUXURY_EASE }}
         className={`relative ${aspectClass} w-full p-2 rounded-[2rem] bg-[#002050]/[0.06] ring-1 ring-[#002050]/10 precision-surface select-none`}
       >
         {/* Inner Machined Optical Frame */}
@@ -91,16 +91,13 @@ export function InteractiveStage3D({
           className="relative w-full h-full rounded-[calc(2rem-0.5rem)] overflow-hidden bg-[#001738]"
         >
           <motion.div
-            initial={shouldReduceMotion ? undefined : { scale: 1.07 }}
-            whileInView={shouldReduceMotion ? undefined : { scale: 1.02 }}
-            viewport={{ once: true }}
             style={
               shouldReduceMotion
                 ? undefined
-                : { x: imgX, y: imgY, scale: hovered ? 1.05 : 1.02 }
+                : { x: imgX, y: imgY, scale: hovered ? 1.045 : 1.02 }
             }
-            transition={{ duration: 0.85, ease: LUXURY_EASE }}
-            className="relative w-full h-full"
+            transition={{ duration: 0.4, ease: LUXURY_EASE }}
+            className="relative w-full h-full transform-gpu"
           >
             <Image
               src={src}

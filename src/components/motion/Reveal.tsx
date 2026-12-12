@@ -16,7 +16,7 @@ export function Reveal({
   children,
   className = "",
   delay = 0,
-  yOffset = 18,
+  yOffset = 12,
 }: RevealProps) {
   const shouldReduceMotion = useReducedMotion();
 
@@ -28,8 +28,8 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.68, ease: LUXURY_EASE, delay }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.48, ease: LUXURY_EASE, delay }}
       className={className}
     >
       {children}
@@ -61,10 +61,10 @@ export function MaskedReveal({
   return (
     <div className={`overflow-hidden pb-1 -mb-1 ${className}`}>
       <motion.div
-        initial={{ y: "102%", opacity: 0 }}
+        initial={{ y: "100%", opacity: 0 }}
         whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 0.78, ease: LUXURY_EASE, delay }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.55, ease: LUXURY_EASE, delay }}
       >
         {children}
       </motion.div>

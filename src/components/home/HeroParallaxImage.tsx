@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useSyncExternalStore } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
 function subscribeTouch(callback: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -22,31 +29,34 @@ function getServerTouchSnapshot() {
 
 export function HeroParallaxImage() {
   const shouldReduceMotion = useReducedMotion();
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
   const isTouch = useSyncExternalStore(
     subscribeTouch,
     getTouchSnapshot,
     getServerTouchSnapshot
   );
 
+  // Use motion values + spring instead of React state to prevent re-renders on hover/scroll.
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 24, mass: 0.8 });
+  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 24, mass: 0.8 });
+
   const { scrollY } = useScroll();
-  const scrollScale = useTransform(scrollY, [0, 600], [1, 1.07]);
-  const scrollYShift = useTransform(scrollY, [0, 600], [0, 28]);
+  // Translate only (no dynamic full-bleed image scale) so GPU avoids mipmap resampling while scrolling.
+  const scrollYShift = useTransform(scrollY, [0, 600], [0, 22]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (shouldReduceMotion || isTouch) return;
     const { clientX, clientY, currentTarget } = e;
     const { width, height, left, top } = currentTarget.getBoundingClientRect();
-    const xPct = (clientX - left) / width - 0.5;
-    const yPct = (clientY - top) / height - 0.5;
-    setOffset({
-      x: Math.round(xPct * 18),
-      y: Math.round(yPct * 18),
-    });
+    if (!width || !height) return;
+    pointerX.set(((clientX - left) / width - 0.5) * 14);
+    pointerY.set(((clientY - top) / height - 0.5) * 14);
   };
 
   const handleMouseLeave = () => {
-    setOffset({ x: 0, y: 0 });
+    pointerX.set(0);
+    pointerY.set(0);
   };
 
   return (
@@ -60,21 +70,21 @@ export function HeroParallaxImage() {
           shouldReduceMotion
             ? undefined
             : {
-                scale: scrollScale,
                 y: scrollYShift,
               }
         }
-        className="w-full h-full relative will-change-transform"
+        className="w-full h-full relative transform-gpu"
       >
-        <div
-          style={{
-            transform:
-              !shouldReduceMotion && !isTouch
-                ? `translate3d(${offset.x}px, ${offset.y}px, 0) scale(1.03)`
-                : "none",
-            transition: "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
-          className="w-full h-full relative"
+        <motion.div
+          style={
+            !shouldReduceMotion && !isTouch
+              ? {
+                  x: smoothX,
+                  y: smoothY,
+                }
+              : undefined
+          }
+          className="w-full h-full relative scale-[1.03] transform-gpu"
         >
           <Image
             src="/images/lenzglow-hero-bg.jpg"
@@ -84,7 +94,7 @@ export function HeroParallaxImage() {
             sizes="100vw"
             className="object-cover object-[78%_center] sm:object-[72%_center] md:object-[65%_center] lg:object-center select-none pointer-events-none"
           />
-        </div>
+        </motion.div>
       </motion.div>
       {/* Subtle mobile readability overlay */}
       <div className="absolute inset-0 bg-[#eef5fc]/85 sm:bg-[#eef5fc]/65 lg:hidden pointer-events-none" />

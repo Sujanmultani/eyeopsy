@@ -136,8 +136,8 @@ export function Tilt3D({
           transformStyle: "preserve-3d",
         }}
         whileHover={{ scale: scaleOnHover, y: -4 }}
-        transition={{ duration: 0.32, ease: LUXURY_EASE }}
-        className={`group/tilt relative h-full will-change-transform precision-surface ${
+        transition={{ duration: 0.28, ease: LUXURY_EASE }}
+        className={`group/tilt relative h-full precision-surface ${
           sheen ? "optical-sheen" : ""
         } ${className}`}
       >

@@ -13,7 +13,8 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+      const next = window.scrollY > 16;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -36,8 +37,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-white">
       <div
-        className={`w-full transition-colors duration-200 ${
-          scrolled ? "bg-[#F5F8FC] py-3.5" : "bg-white py-4"
+        className={`w-full py-4 transition-colors duration-200 ${
+          scrolled ? "bg-[#F5F8FC]" : "bg-white"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
