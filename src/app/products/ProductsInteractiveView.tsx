@@ -250,16 +250,16 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
   return (
     <div suppressHydrationWarning className="relative bg-[#FAFBFD] text-[#44546C] antialiased" data-ui="product-catalog">
       {/* 1. TOP DUAL-CHANNEL PROCUREMENT NOTICE STRIP */}
-      <div suppressHydrationWarning className="bg-[#001738] text-white py-3 px-4 sm:px-6 relative z-30">
-        <div suppressHydrationWarning className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div suppressHydrationWarning className="flex items-center gap-2.5 text-center sm:text-left flex-wrap justify-center">
+      <div suppressHydrationWarning className="bg-[#001738] text-white py-2.5 sm:py-3 px-4 sm:px-6 relative z-30">
+        <div suppressHydrationWarning className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-xs">
+          <div suppressHydrationWarning className="flex items-center gap-2 text-center sm:text-left flex-wrap justify-center">
             {isMerchant ? (
               <>
                 <span suppressHydrationWarning className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
                   <span>Verified Merchant: {user?.merchant?.businessName || user?.email}</span>
                 </span>
-                <span className="text-white/80 font-medium">
+                <span className="hidden sm:inline text-white/80 font-medium">
                   Dispensary Wholesale Tier Active &bull; 18% GST Input Credit Tax Invoices &bull; Factory Consignment Dispatch
                 </span>
               </>
@@ -269,44 +269,44 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
                   <span>Lab Certified</span>
                 </span>
-                <span className="text-white/80 font-medium">
+                <span className="hidden sm:inline text-white/80 font-medium">
                   100% Safe for Multi-Layer AR Nanocoatings &bull; Direct Single Bottle Web Checkout &bull; Free Nationwide Delivery
                 </span>
                 <button
                   type="button"
                   onClick={() => setMerchantPromptOpen(true)}
-                  className="text-[#FFA372] hover:text-white font-bold text-xs underline inline-flex items-center gap-1 ml-1 cursor-pointer"
+                  className="text-[#FFA372] hover:text-white font-bold text-xs underline inline-flex items-center gap-1 ml-0.5 sm:ml-1 cursor-pointer"
                 >
                   <Store className="w-3.5 h-3.5" />
-                  <span>Optical Stores: Login for Wholesale Prices &rarr;</span>
+                  <span>Optical Stores: Wholesale Login &rarr;</span>
                 </button>
               </>
             )}
           </div>
 
-          <div suppressHydrationWarning className="flex items-center gap-2 shrink-0">
+          <div suppressHydrationWarning className="flex items-center justify-center w-full sm:w-auto gap-2 shrink-0">
             <span className="text-xs font-semibold text-white/60 hidden sm:inline">
               Catalog View:
             </span>
-            <div suppressHydrationWarning className="inline-flex p-1 rounded-full bg-white/10">
+            <div suppressHydrationWarning className="inline-flex p-1 rounded-full bg-white/10 w-full sm:w-auto justify-center">
               <button
                 suppressHydrationWarning
                 type="button"
                 onClick={() => setProcurementMode("retail")}
-                className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold transition-colors ${
+                className={`flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors ${
                   procurementMode === "retail"
                     ? "bg-white text-[#002050]"
                     : "text-white/70 hover:text-white"
                 }`}
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
-                <span>Single Buyer (1+)</span>
+                <span>Single (1+)</span>
               </button>
               <button
                 suppressHydrationWarning
                 type="button"
                 onClick={handleWholesaleToggle}
-                className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold transition-colors ${
+                className={`flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors ${
                   procurementMode === "wholesale"
                     ? "bg-[#F26A21] text-white"
                     : isMerchant
@@ -315,7 +315,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 }`}
               >
                 {isMerchant ? <Store className="w-3.5 h-3.5" /> : <Lock className="w-3 h-3 text-orange-300" />}
-                <span>Dispensary Wholesale (50+)</span>
+                <span>Wholesale (50+)</span>
               </button>
             </div>
           </div>
@@ -323,37 +323,37 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
       </div>
 
       {/* 2. EDITORIAL HERO SECTION */}
-      <section suppressHydrationWarning className="relative py-14 sm:py-16 bg-[#F4F7FB]">
+      <section suppressHydrationWarning className="relative py-8 sm:py-14 lg:py-16 bg-[#F4F7FB]">
         <div suppressHydrationWarning className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div suppressHydrationWarning className="max-w-3xl mx-auto text-center space-y-4">
-            <div suppressHydrationWarning className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white text-xs font-bold text-[#002050]">
+          <div suppressHydrationWarning className="max-w-3xl mx-auto text-center space-y-3 sm:space-y-4">
+            <div suppressHydrationWarning className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[11px] sm:text-xs font-bold text-[#002050]">
               <span className="w-2 h-2 rounded-full bg-[#F26A21] inline-block" />
               <span>Ophthalmic Formulations &bull; Finished Optics &bull; Workshop Tools</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#002050] tracking-tight leading-[1.12]">
+            <h1 className="text-[28px] sm:text-4xl lg:text-5xl font-black text-[#002050] tracking-tight leading-[1.12]">
               Precision Optical Care. <span className="text-[#F26A21]">Prescribed by Optometrists.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-2xl mx-auto font-normal">
+            <p className="text-sm sm:text-lg text-[#44546C] leading-relaxed max-w-2xl mx-auto font-normal">
               Abrasive household cleaners strip fragile anti-reflective nanocoatings. EYEOPSY formulates laboratory-grade deionized micellar solutions to protect prescription optics for life.
             </p>
 
-            <div suppressHydrationWarning className="pt-2 flex flex-wrap items-center justify-center gap-3">
-              <div suppressHydrationWarning className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-xs font-bold text-[#002050]">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <div suppressHydrationWarning className="pt-2 flex sm:flex-wrap items-center justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+              <div suppressHydrationWarning className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[11px] sm:text-xs font-bold text-[#002050]">
+                <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600" />
                 <span>100% AR Coating Safe</span>
               </div>
-              <div suppressHydrationWarning className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-xs font-bold text-[#002050]">
-                <Droplets className="w-4 h-4 text-blue-600" />
+              <div suppressHydrationWarning className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[11px] sm:text-xs font-bold text-[#002050]">
+                <Droplets className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
                 <span>Deionized H₂O Base</span>
               </div>
-              <div suppressHydrationWarning className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-xs font-bold text-[#002050]">
-                <Sparkles className="w-4 h-4 text-[#F26A21]" />
+              <div suppressHydrationWarning className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[11px] sm:text-xs font-bold text-[#002050]">
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F26A21]" />
                 <span>Anti-Static Micro-Shield</span>
               </div>
-              <div suppressHydrationWarning className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-xs font-bold text-[#002050]">
-                <Truck className="w-4 h-4 text-[#002050]" />
+              <div suppressHydrationWarning className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[11px] sm:text-xs font-bold text-[#002050]">
+                <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#002050]" />
                 <span>24h Express Dispatch</span>
               </div>
             </div>
@@ -362,13 +362,13 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
       </section>
 
       {/* 2.5 DUAL-CHANNEL BUYER SELECTOR (High Visibility 2 Options: Single vs Bulk) */}
-      <section suppressHydrationWarning className="bg-[#FAFBFD] py-8 px-4 sm:px-6 lg:px-8">
+      <section suppressHydrationWarning className="bg-[#FAFBFD] py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
         <div suppressHydrationWarning className="max-w-7xl mx-auto">
-          <div className="text-center mb-5">
+          <div className="text-center mb-4 sm:mb-5">
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F26A21] block">
               2 Direct Website Buying Channels
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-[#002050] tracking-tight mt-1">
+            <h2 className="text-lg sm:text-2xl font-black text-[#002050] tracking-tight mt-1">
               Select Your Buyer Category
             </h2>
             <p className="text-xs sm:text-sm text-[#5E6E82] mt-1 max-w-xl mx-auto">
@@ -376,38 +376,38 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
             </p>
           </div>
 
-          <div suppressHydrationWarning className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+          <div suppressHydrationWarning className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto">
             {/* Option 1: Single Product Buyer */}
             <div
               suppressHydrationWarning
               role="button"
               tabIndex={0}
               onClick={() => setProcurementMode("retail")}
-              className={`precision-surface p-6 rounded-3xl border-2 cursor-pointer relative text-left ${
+              className={`precision-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 cursor-pointer relative text-left ${
                 procurementMode === "retail"
                   ? "bg-white border-[#002050] ring-2 ring-[#002050]/10"
                   : "bg-white/80 border-[#E4E8EF] hover:border-slate-300 hover:bg-white"
               }`}
             >
-              <div suppressHydrationWarning className="flex items-start gap-4">
+              <div suppressHydrationWarning className="flex items-start gap-3 sm:gap-4">
                 <div
                   suppressHydrationWarning
-                  className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 ${
+                  className={`w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 ${
                     procurementMode === "retail"
                       ? "bg-[#002050] text-emerald-400"
                       : "bg-slate-100 text-[#002050]"
                   }`}
                 >
-                  <ShoppingBag className="w-6 h-6" />
+                  <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
                       Option 1 &bull; Retail
                     </span>
                     {procurementMode === "retail" && (
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
-                        <Check className="w-3 h-3 text-emerald-600" /> Active Selection
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
+                        <Check className="w-3 h-3 text-emerald-600" /> Active
                       </span>
                     )}
                   </div>
@@ -420,10 +420,10 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 </div>
               </div>
 
-              <div className="mt-4 pt-3.5 flex items-center justify-between text-xs">
-                <span className="font-bold text-[#002050]">Starts at ₹99 / bottle (MRP)</span>
+              <div className="mt-3.5 sm:mt-4 pt-3 flex items-center justify-between text-xs">
+                <span className="font-bold text-[#002050]">Starts at ₹99 / bottle</span>
                 <span className={`font-bold ${procurementMode === "retail" ? "text-blue-700" : "text-slate-400"}`}>
-                  {procurementMode === "retail" ? "Viewing Retail Catalog" : "Click to View Retail"}
+                  {procurementMode === "retail" ? "Viewing Retail" : "Select Retail"}
                 </span>
               </div>
             </div>
@@ -434,31 +434,31 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
               role="button"
               tabIndex={0}
               onClick={handleWholesaleToggle}
-              className={`precision-surface p-6 rounded-3xl border-2 cursor-pointer relative text-left ${
+              className={`precision-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 cursor-pointer relative text-left ${
                 procurementMode === "wholesale" && isMerchant
                   ? "bg-white border-[#F26A21] ring-2 ring-[#F26A21]/15"
                   : "bg-white/80 border-[#E4E8EF] hover:border-slate-300 hover:bg-white"
               }`}
             >
-              <div suppressHydrationWarning className="flex items-start gap-4">
+              <div suppressHydrationWarning className="flex items-start gap-3 sm:gap-4">
                 <div
                   suppressHydrationWarning
-                  className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 ${
+                  className={`w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 ${
                     procurementMode === "wholesale" && isMerchant
                       ? "bg-[#F26A21] text-white"
                       : "bg-orange-50 text-[#F26A21]"
                   }`}
                 >
-                  {isMerchant ? <Store className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
+                  {isMerchant ? <Store className="w-5 h-5 sm:w-6 sm:h-6" /> : <Lock className="w-5 h-5 sm:w-6 sm:h-6" />}
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F26A21] bg-orange-50 px-2.5 py-0.5 rounded-md">
-                      {isMerchant ? "Option 2 &bull; Wholesale" : "Option 2 &bull; Merchant Login Required"}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F26A21] bg-orange-50 px-2 py-0.5 rounded-md">
+                      {isMerchant ? "Option 2 &bull; Wholesale" : "Option 2 &bull; Merchant Login"}
                     </span>
                     {procurementMode === "wholesale" && isMerchant && (
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
-                        <Check className="w-3 h-3 text-emerald-600" /> Active Selection
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
+                        <Check className="w-3 h-3 text-emerald-600" /> Active
                       </span>
                     )}
                   </div>
@@ -471,12 +471,12 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                 </div>
               </div>
 
-              <div className="mt-4 pt-3.5 flex items-center justify-between text-xs">
+              <div className="mt-3.5 sm:mt-4 pt-3 flex items-center justify-between text-xs">
                 {isMerchant ? (
                   <>
                     <span className="font-bold text-emerald-700">From ₹69 / unit &bull; 18% ITC Invoice</span>
                     <span className={`font-bold ${procurementMode === "wholesale" ? "text-[#F26A21]" : "text-slate-400"}`}>
-                      {procurementMode === "wholesale" ? "Viewing Wholesale Tiers" : "Click to View Wholesale"}
+                      {procurementMode === "wholesale" ? "Viewing Wholesale" : "View Wholesale"}
                     </span>
                   </>
                 ) : (
@@ -486,7 +486,7 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
                       <span>Wholesale prices locked</span>
                     </span>
                     <span className="font-bold text-[#F26A21]">
-                      Login as Merchant &rarr;
+                      Merchant Login &rarr;
                     </span>
                   </>
                 )}
@@ -496,11 +496,11 @@ export function ProductsInteractiveView({ products }: ProductsInteractiveViewPro
         </div>
       </section>
 
-      {/* 3. STICKY COMMAND BAR (Filter, Search, Sort & View Mode) */}
-      <section suppressHydrationWarning data-ui="command-bar" className="sticky top-16 sm:top-20 z-40 bg-white py-3.5 px-4 sm:px-6 lg:px-8 border-b border-[#E4E8EF]">
-        <div suppressHydrationWarning className="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      {/* 3. STICKY COMMAND BAR (Sticky on md+ so mobile viewport stays roomy) */}
+      <section suppressHydrationWarning data-ui="command-bar" className="md:sticky md:top-16 z-40 bg-white py-3 sm:py-3.5 px-4 sm:px-6 lg:px-8 border-y border-[#E4E8EF]">
+        <div suppressHydrationWarning className="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
           {/* Category Tabs */}
-          <div suppressHydrationWarning className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+          <div suppressHydrationWarning className="flex items-center gap-2 overflow-x-auto pb-0.5 lg:pb-0 no-scrollbar">
             {categories.map((cat) => {
               const isActive = selectedCategory.toLowerCase() === cat.toLowerCase();
               const count = categoryCounts[cat] || 0;

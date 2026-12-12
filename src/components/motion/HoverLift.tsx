@@ -108,7 +108,8 @@ export function Tilt3D({
     return <div className={className}>{children}</div>;
   }
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -128,14 +129,15 @@ export function Tilt3D({
     <div style={{ perspective: 1400 }} className="h-full">
       <motion.div
         ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+        onPointerMove={handleMouseMove}
+        onPointerLeave={handleMouseLeave}
         style={{
           rotateX,
           rotateY,
           transformStyle: "preserve-3d",
         }}
         whileHover={{ scale: scaleOnHover, y: -4 }}
+        whileTap={{ scale: 0.99 }}
         transition={{ duration: 0.28, ease: LUXURY_EASE }}
         className={`group/tilt relative h-full precision-surface ${
           sheen ? "optical-sheen" : ""

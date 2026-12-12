@@ -77,47 +77,47 @@ export default function AboutPage() {
 
       <main id="main-content" className="flex-1">
         {/* 1. HERO: Editorial Split with Machined 3D Studio Stage */}
-        <section className="py-20 lg:py-28 bg-[#F5F8FC]">
+        <section className="py-10 sm:py-16 lg:py-28 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-7 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-7 space-y-4 sm:space-y-6">
                 <Reveal>
-                  <p className="text-sm font-bold text-[#F26A21]">
+                  <p className="text-xs sm:text-sm font-bold text-[#F26A21]">
                     EYEOPSY, Care for Your Vision
                   </p>
                 </Reveal>
 
                 <MaskedReveal delay={0.05}>
-                  <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.06]">
+                  <h1 className="text-[30px] sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.08] lg:leading-[1.06]">
                     Good Eye Care Begins With Understanding Vision Needs.
                   </h1>
                 </MaskedReveal>
 
                 <Reveal delay={0.14}>
-                  <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
+                  <p className="text-[15px] sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
                     At EYEOPSY, we believe that good eye care begins with understanding individual vision needs and making quality products and reliable guidance accessible.
                   </p>
                 </Reveal>
 
                 <Reveal delay={0.2}>
-                  <p className="text-base text-[#44546C] leading-relaxed max-w-2xl">
+                  <p className="text-sm sm:text-base text-[#44546C] leading-relaxed max-w-2xl">
                     We are an eye-care and optical products company focused on primary eye care, spectacles, sunglasses, contact lenses and everyday eyewear-care essentials, built on optometric understanding and over 25 years of collective optical industry experience across Tier 1, Tier 2 and Tier 3 cities in India.
                   </p>
                 </Reveal>
 
-                <Stagger className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm font-bold text-[#002050]">
-                  <StaggerItem>
-                    <PrecisionCard className="p-4 rounded-2xl bg-white">
+                <Stagger className="pt-2 flex sm:grid sm:grid-cols-3 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0 no-scrollbar text-xs sm:text-sm font-bold text-[#002050]">
+                  <StaggerItem className="w-[70vw] max-w-[230px] shrink-0 snap-start sm:w-auto sm:max-w-none">
+                    <PrecisionCard className="p-3.5 sm:p-4 rounded-2xl bg-white h-full">
                       Optometric Foundation
                     </PrecisionCard>
                   </StaggerItem>
-                  <StaggerItem>
-                    <PrecisionCard className="p-4 rounded-2xl bg-white">
+                  <StaggerItem className="w-[70vw] max-w-[230px] shrink-0 snap-start sm:w-auto sm:max-w-none">
+                    <PrecisionCard className="p-3.5 sm:p-4 rounded-2xl bg-white h-full">
                       25+ Years Industry Experience
                     </PrecisionCard>
                   </StaggerItem>
-                  <StaggerItem>
-                    <PrecisionCard className="p-4 rounded-2xl bg-white">
+                  <StaggerItem className="w-[70vw] max-w-[230px] shrink-0 snap-start sm:w-auto sm:max-w-none">
+                    <PrecisionCard className="p-3.5 sm:p-4 rounded-2xl bg-white h-full">
                       Tier 1, 2 &amp; 3 Access Across India
                     </PrecisionCard>
                   </StaggerItem>
@@ -138,9 +138,9 @@ export default function AboutPage() {
         </section>
 
         {/* 2. OUR STORY & PHILOSOPHY */}
-        <section className="py-24 lg:py-32 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
-            <PrecisionCard className="p-8 sm:p-10 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-6">
+        <section className="py-12 sm:py-20 lg:py-28 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-14">
+            <PrecisionCard className="p-6 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-5 sm:space-y-6">
               <div className="space-y-4">
                 <h2 className="text-2xl sm:text-3xl font-black text-[#002050] tracking-tight">
                   Our Story: A Vision to Bridge the Gap
@@ -163,7 +163,7 @@ export default function AboutPage() {
               </p>
             </PrecisionCard>
 
-            <PrecisionCard className="p-8 sm:p-10 rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-6">
+            <PrecisionCard className="p-6 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl bg-[#F5F8FC] flex flex-col justify-between space-y-5 sm:space-y-6">
               <div className="space-y-4">
                 <h2 className="text-2xl sm:text-3xl font-black text-[#002050] tracking-tight">
                   Our Philosophy: A Better Approach to Eye Care
@@ -189,24 +189,24 @@ export default function AboutPage() {
         </section>
 
         {/* 3. WHY CHOOSE EYEOPSY (Steady Architectural Cards) */}
-        <section className="py-24 lg:py-32 bg-[#F5F8FC]">
+        <section className="py-12 sm:py-20 lg:py-28 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Reveal className="max-w-2xl mb-14">
+            <Reveal className="max-w-2xl mb-8 sm:mb-12">
               <MaskedReveal>
-                <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
+                <h2 className="text-2xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
                   Quality You Can See. Confidence You Can Trust.
                 </h2>
               </MaskedReveal>
-              <p className="text-base text-[#44546C] mt-3">
+              <p className="text-sm sm:text-base text-[#44546C] mt-2 sm:mt-3">
                 Six principles guiding every product we dispense and every customer interaction.
               </p>
             </Reveal>
 
-            <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            <Stagger className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
               {whyChoosePillars.map((item) => (
                 <StaggerItem key={item.title} className="h-full">
-                  <PrecisionCard className="p-8 rounded-3xl bg-white h-full">
-                    <h3 className="text-xl font-black text-[#002050] tracking-tight mb-2">
+                  <PrecisionCard className="p-5 sm:p-7 lg:p-8 rounded-2xl sm:rounded-3xl bg-white h-full">
+                    <h3 className="text-lg sm:text-xl font-black text-[#002050] tracking-tight mb-1.5 sm:mb-2">
                       {item.title}
                     </h3>
                     <p className="text-sm sm:text-base text-[#44546C] leading-relaxed max-w-prose">
@@ -220,21 +220,21 @@ export default function AboutPage() {
         </section>
 
         {/* 4. THE EXPERTISE BEHIND EYEOPSY */}
-        <section className="py-24 lg:py-32 bg-white">
+        <section className="py-12 sm:py-20 lg:py-28 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Reveal className="max-w-3xl mb-14">
+            <Reveal className="max-w-3xl mb-8 sm:mb-12">
               <MaskedReveal>
-                <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
+                <h2 className="text-2xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
                   Professional Understanding. Practical Experience.
                 </h2>
               </MaskedReveal>
-              <p className="text-base text-[#44546C] mt-4 leading-relaxed">
+              <p className="text-sm sm:text-base text-[#44546C] mt-3 sm:mt-4 leading-relaxed">
                 Founded by an optometrist, EYEOPSY is built on clinical exposure, practical optical experience and a genuine interest in improving everyday eye-care experiences.
               </p>
             </Reveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <PrecisionCard className="p-8 rounded-3xl bg-[#F5F8FC] space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+              <PrecisionCard className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#F5F8FC] space-y-4 sm:space-y-5">
                 <div>
                   <h3 className="text-xl font-black text-[#002050]">
                     Clinical Exposure
@@ -272,7 +272,7 @@ export default function AboutPage() {
                 </ul>
               </PrecisionCard>
 
-              <PrecisionCard className="p-8 rounded-3xl bg-[#F5F8FC] space-y-5">
+              <PrecisionCard className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#F5F8FC] space-y-4 sm:space-y-5">
                 <div>
                   <h3 className="text-xl font-black text-[#002050]">
                     Industry &amp; Academic Heritage
@@ -314,23 +314,23 @@ export default function AboutPage() {
         </section>
 
         {/* 5. ABOUT LENZGLOW & PRODUCT RANGE (3D Edition Showcase Cards) */}
-        <section className="py-24 lg:py-32 bg-[#001738] text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-            <Reveal className="max-w-3xl space-y-4">
-              <p className="text-sm font-bold text-[#F26A21]">
+        <section className="py-14 sm:py-20 lg:py-28 bg-[#001738] text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14">
+            <Reveal className="max-w-3xl space-y-3 sm:space-y-4">
+              <p className="text-xs sm:text-sm font-bold text-[#F26A21]">
                 About LENZGLOW, Make Every Lens Glow
               </p>
               <MaskedReveal>
-                <h2 className="text-3xl sm:text-5xl font-black text-white tracking-[-0.025em]">
+                <h2 className="text-2xl sm:text-5xl font-black text-white tracking-[-0.025em]">
                   Everyday Lens-Care Essentials
                 </h2>
               </MaskedReveal>
-              <p className="text-base text-slate-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                 At LENZGLOW, we believe that clear vision deserves proper care. LENZGLOW is a dedicated lens-care solutions brand under EYEOPSY, created to make everyday lens maintenance simple, convenient and accessible.
               </p>
             </Reveal>
 
-            <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <Stagger className="flex sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 sm:pb-0 no-scrollbar">
               {[
                 {
                   title: "Made for Everyday Care",
@@ -353,7 +353,7 @@ export default function AboutPage() {
                   desc: "We value clear information, reliable support and a positive customer experience.",
                 },
               ].map((item) => (
-                <StaggerItem key={item.title}>
+                <StaggerItem key={item.title} className="w-[74vw] max-w-[260px] shrink-0 snap-start sm:w-auto sm:max-w-none">
                   <PrecisionCard className="p-5 rounded-2xl bg-[#002050] space-y-2 h-full">
                     <h3 className="text-sm font-bold text-white">{item.title}</h3>
                     <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
@@ -362,9 +362,9 @@ export default function AboutPage() {
               ))}
             </Stagger>
 
-            <div className="p-8 sm:p-10 rounded-3xl bg-[#002050] space-y-8">
+            <div className="p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl bg-[#002050] space-y-6 sm:space-y-8">
               <div className="max-w-2xl">
-                <h3 className="text-2xl sm:text-3xl font-black text-white">
+                <h3 className="text-xl sm:text-3xl font-black text-white">
                   LENZGLOW Spectacle Lens Cleaner
                 </h3>
                 <p className="text-sm sm:text-base text-slate-300 mt-2">
@@ -372,31 +372,32 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-5 px-5 md:mx-0 md:px-0 pb-1 md:pb-0 no-scrollbar">
                 {lenzglowVariants.map((v) => (
-                  <Tilt3D
-                    key={v.name}
-                    maxTilt={3.5}
-                    className={`p-6 rounded-2xl flex flex-col justify-between ${
-                      v.featured ? "bg-[#F26A21] text-white" : "bg-[#001738] text-white"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-lg font-black">{v.name}</span>
-                        <span
-                          className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                            v.featured ? "bg-white/20 text-white" : "bg-white/10 text-slate-200"
-                          }`}
-                        >
-                          {v.tag}
-                        </span>
+                  <div key={v.name} className="w-[78vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none">
+                    <Tilt3D
+                      maxTilt={3.5}
+                      className={`p-5 sm:p-6 rounded-2xl flex flex-col justify-between ${
+                        v.featured ? "bg-[#F26A21] text-white" : "bg-[#001738] text-white"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span className="text-lg font-black">{v.name}</span>
+                          <span
+                            className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                              v.featured ? "bg-white/20 text-white" : "bg-white/10 text-slate-200"
+                            }`}
+                          >
+                            {v.tag}
+                          </span>
+                        </div>
+                        <p className={`text-sm leading-relaxed ${v.featured ? "text-white/95" : "text-slate-300"}`}>
+                          {v.desc}
+                        </p>
                       </div>
-                      <p className={`text-sm leading-relaxed ${v.featured ? "text-white/95" : "text-slate-300"}`}>
-                        {v.desc}
-                      </p>
-                    </div>
-                  </Tilt3D>
+                    </Tilt3D>
+                  </div>
                 ))}
               </div>
             </div>
@@ -413,25 +414,25 @@ export default function AboutPage() {
         </section>
 
         {/* 6. LOOKING AHEAD + DIRECT CHANNELS */}
-        <section className="py-24 lg:py-32 bg-[#F5F8FC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <Reveal className="lg:col-span-6 space-y-5">
+        <section className="py-12 sm:py-20 lg:py-28 bg-[#F5F8FC]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <Reveal className="lg:col-span-6 space-y-4 sm:space-y-5">
               <MaskedReveal>
-                <h2 className="text-3xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
+                <h2 className="text-2xl sm:text-4xl font-black text-[#002050] tracking-[-0.025em]">
                   Looking Ahead: A Connected Future for Everyday Eye Care
                 </h2>
               </MaskedReveal>
-              <p className="text-base text-[#44546C] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#44546C] leading-relaxed">
                 We aim to make quality eye-care products, vision solutions and relevant guidance more accessible to customers across India. Beyond our core business, we also aspire to contribute towards community eye-health awareness through future collaborations with NGOs and organisations dedicated to eye care.
               </p>
-              <p className="text-base font-bold text-[#002050]">
+              <p className="text-sm sm:text-base font-bold text-[#002050]">
                 Our purpose remains simple: to make eye care more accessible, informed and customer focused.
               </p>
 
-              <div className="pt-4 flex flex-wrap items-center gap-3">
+              <div className="pt-2 sm:pt-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <Link
                   href="/products"
-                  className="luxury-btn inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-xs font-bold group"
+                  className="luxury-btn inline-flex items-center justify-between sm:justify-center gap-2.5 pl-5 pr-2.5 py-3 sm:py-2.5 rounded-full bg-[#002050] hover:bg-[#003882] text-white text-xs font-bold group"
                 >
                   <span>Explore Products</span>
                   <span className="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -440,13 +441,13 @@ export default function AboutPage() {
                 </Link>
                 <Link
                   href="/checkout?mode=single"
-                  className="luxury-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#EEF4FB] text-[#002050] text-xs font-bold"
+                  className="luxury-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#EEF4FB] text-[#002050] text-xs font-bold"
                 >
                   <span>Single Buy (1+)</span>
                 </Link>
                 <Link
                   href="/checkout?mode=bulk"
-                  className="luxury-btn luxury-btn-orange inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold"
+                  className="luxury-btn luxury-btn-orange inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F26A21] hover:bg-[#D95612] text-white text-xs font-bold"
                 >
                   <span>Bulk Purchase (50+)</span>
                 </Link>
@@ -454,7 +455,7 @@ export default function AboutPage() {
             </Reveal>
 
             <div className="lg:col-span-6">
-              <PrecisionCard className="p-8 sm:p-10 rounded-3xl bg-white space-y-6">
+              <PrecisionCard className="p-6 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl bg-white space-y-5 sm:space-y-6">
                 <div>
                   <h3 className="text-2xl font-black text-[#002050]">
                     Get in Touch with EYEOPSY

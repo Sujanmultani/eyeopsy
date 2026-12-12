@@ -126,62 +126,69 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Overlay Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#F5F8FC] px-5 pt-4 pb-7 space-y-4">
-          <div className="space-y-1">
-            {navLinks.map((link) => {
-              const active = isLinkActive(link.href);
-              return (
+        <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-50">
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="absolute inset-0 bg-[#001738]/45"
+            aria-hidden="true"
+          />
+          <div className="relative bg-white px-4 pt-3 pb-6 rounded-b-3xl max-h-[calc(100dvh-4rem)] overflow-y-auto space-y-4">
+            <div className="space-y-1">
+              {navLinks.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-colors ${
+                      active ? "bg-[#002050] text-white" : "text-[#002050] bg-[#F5F8FC]/60 hover:bg-[#F5F8FC]"
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    <ArrowRight className="w-4 h-4 opacity-70" />
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="pt-2 flex flex-col gap-2">
+              <Link
+                href="/checkout?mode=single"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full py-3.5 text-center text-xs font-bold text-[#002050] bg-[#EEF4FB] rounded-full hover:bg-[#E1ECF8] transition-colors flex items-center justify-center gap-2"
+              >
+                <ShoppingBag className="w-4 h-4 text-[#002050]" />
+                <span>Single Product Buy (1+)</span>
+              </Link>
+
+              <Link
+                href="/checkout?mode=bulk"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full py-3.5 text-center text-xs font-bold text-white bg-[#002050] hover:bg-[#003882] rounded-full transition-colors flex items-center justify-center gap-2"
+              >
+                <Store className="w-4 h-4 text-[#F26A21]" />
+                <span>Bulk Purchase (50+ Wholesale)</span>
+              </Link>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 <Link
-                  key={link.href}
-                  href={link.href}
+                  href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-colors ${
-                    active ? "bg-[#002050] text-white" : "text-[#002050] hover:bg-[#F5F8FC]"
-                  }`}
+                  className="py-3 text-center text-xs font-bold text-[#002050] bg-[#F5F8FC] rounded-full hover:bg-[#EBF1F9] transition-colors flex items-center justify-center"
                 >
-                  <span>{link.label}</span>
-                  <ArrowRight className="w-4 h-4 opacity-70" />
+                  <span>Sign In</span>
                 </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 flex flex-col gap-2.5">
-            <Link
-              href="/checkout?mode=single"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-3 text-center text-xs font-bold text-[#002050] bg-[#EEF4FB] rounded-full hover:bg-[#E1ECF8] transition-colors flex items-center justify-center gap-2"
-            >
-              <ShoppingBag className="w-4 h-4 text-[#002050]" />
-              <span>Single Product Buy (1+)</span>
-            </Link>
-
-            <Link
-              href="/checkout?mode=bulk"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-3 text-center text-xs font-bold text-white bg-[#002050] hover:bg-[#003882] rounded-full transition-colors flex items-center justify-center gap-2"
-            >
-              <Store className="w-4 h-4 text-[#F26A21]" />
-              <span>Bulk Purchase (50+ Wholesale)</span>
-            </Link>
-
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 text-center text-xs font-bold text-[#002050] bg-[#F5F8FC] rounded-full hover:bg-[#EBF1F9] transition-colors flex items-center justify-center"
-              >
-                <span>Sign In</span>
-              </Link>
-              <Link
-                href="/merchant/signup"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 text-center text-xs font-bold text-white bg-[#F26A21] hover:bg-[#D95612] rounded-full transition-colors flex items-center justify-center"
-              >
-                <span>Register Store</span>
-              </Link>
+                <Link
+                  href="/merchant/signup"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-3 text-center text-xs font-bold text-white bg-[#F26A21] hover:bg-[#D95612] rounded-full transition-colors flex items-center justify-center"
+                >
+                  <span>Register Store</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

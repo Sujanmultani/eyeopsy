@@ -6,9 +6,9 @@ export function Footer() {
   return (
     <footer className="bg-[#001738] text-slate-300">
       {/* Top Trust Strip separated by surface tone */}
-      <div className="py-7 bg-[#002050]">
+      <div className="py-5 sm:py-7 bg-[#002050]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-xs">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-xs">
             <div className="flex items-center gap-3">
               <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
               <div>
@@ -45,9 +45,9 @@ export function Footer() {
       </div>
 
       {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
-          <div className="lg:col-span-2 space-y-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-8">
+          <div className="col-span-2 lg:col-span-2 space-y-4 sm:space-y-5">
             <Link href="/" className="inline-block">
               <Image
                 src="/images/eyeopsy-logo.png"
@@ -144,7 +144,7 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="space-y-4">
+          <div className="col-span-2 lg:col-span-1 space-y-4">
             <h4 className="text-sm font-bold text-white">Contact Desk</h4>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
@@ -176,9 +176,9 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright Band */}
-        <div className="mt-14 pt-8 bg-[#00112A] -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-10 sm:mt-14 bg-[#00112A] px-4 sm:px-6 py-5 sm:py-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-slate-400 text-center sm:text-left">
           <p>&copy; {new Date().getFullYear()} EYEOPSY. Care for Your Vision. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <Link href="/privacy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>

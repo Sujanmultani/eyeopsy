@@ -63,7 +63,7 @@ export function HeroParallaxImage() {
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="absolute inset-0 z-0 overflow-hidden"
+      className="hidden lg:block absolute inset-0 z-0 overflow-hidden"
     >
       <motion.div
         style={
@@ -92,12 +92,10 @@ export function HeroParallaxImage() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[78%_center] sm:object-[72%_center] md:object-[65%_center] lg:object-center select-none pointer-events-none"
+            className="object-cover object-center select-none pointer-events-none"
           />
         </motion.div>
       </motion.div>
-      {/* Subtle mobile readability overlay */}
-      <div className="absolute inset-0 bg-[#eef5fc]/85 sm:bg-[#eef5fc]/65 lg:hidden pointer-events-none" />
     </div>
   );
 }

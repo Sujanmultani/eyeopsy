@@ -87,23 +87,23 @@ export default function ContactPage() {
 
       <main id="main-content" className="flex-1">
         {/* 1. HEADER */}
-        <section className="py-16 lg:py-24 bg-[#F5F8FC]">
+        <section className="py-10 sm:py-16 lg:py-24 bg-[#F5F8FC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl space-y-4">
+            <div className="max-w-3xl space-y-3 sm:space-y-4">
               <Reveal>
-                <p className="text-sm font-bold text-[#F26A21]">
+                <p className="text-xs sm:text-sm font-bold text-[#F26A21]">
                   Direct Support &amp; Dispensary Desk
                 </p>
               </Reveal>
 
               <MaskedReveal delay={0.05}>
-                <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.06]">
+                <h1 className="text-[30px] sm:text-5xl lg:text-[54px] font-black text-[#002050] tracking-[-0.03em] leading-[1.08] lg:leading-[1.06]">
                   We&apos;re Here to Support Your Practice.
                 </h1>
               </MaskedReveal>
 
               <Reveal delay={0.14}>
-                <p className="text-base sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
+                <p className="text-[15px] sm:text-lg text-[#44546C] leading-relaxed max-w-2xl">
                   Questions regarding lens-care formulations, wholesale pricing tiers, or order dispatch status? Connect directly with our Surat headquarters.
                 </p>
               </Reveal>
@@ -112,12 +112,12 @@ export default function ContactPage() {
         </section>
 
         {/* 2. CONTACT CHANNELS & INQUIRY FORM */}
-        <section className="py-16 lg:py-24 bg-white">
+        <section className="py-10 sm:py-16 lg:py-24 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-12 items-start">
               {/* LEFT: Steady Precision Contact Cards */}
-              <div className="lg:col-span-5 space-y-6">
-                <PrecisionCard className="p-8 rounded-3xl bg-[#001738] text-white space-y-4 optical-sheen">
+              <div className="lg:col-span-5 space-y-4 sm:space-y-6">
+                <PrecisionCard className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#001738] text-white space-y-4 optical-sheen">
                   <div className="flex items-center gap-3">
                     <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0" />
                     <h2 className="text-lg font-black text-white">
@@ -140,7 +140,7 @@ export default function ContactPage() {
                   </a>
                 </PrecisionCard>
 
-                <PrecisionCard className="p-8 rounded-3xl bg-[#F5F8FC] space-y-6">
+                <PrecisionCard className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#F5F8FC] space-y-5 sm:space-y-6">
                   <div className="flex items-start gap-4">
                     <Phone className="w-5 h-5 text-[#002050] mt-0.5 shrink-0" />
                     <div>
@@ -189,9 +189,9 @@ export default function ContactPage() {
               </div>
 
               {/* RIGHT: Inquiry Form */}
-              <Reveal delay={0.08} className="lg:col-span-7 p-8 sm:p-10 rounded-3xl bg-[#F5F8FC]">
-                <div className="mb-6">
-                  <h2 className="text-2xl font-black text-[#002050] tracking-tight">
+              <Reveal delay={0.08} className="lg:col-span-7 p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl bg-[#F5F8FC]">
+                <div className="mb-5 sm:mb-6">
+                  <h2 className="text-xl sm:text-2xl font-black text-[#002050] tracking-tight">
                     Send a Dispensary or Product Inquiry
                   </h2>
                   <p className="text-sm text-[#44546C] mt-1 leading-relaxed">

@@ -31,7 +31,7 @@ export function InteractiveStage3D({
   caption,
   badge,
   priority = false,
-  aspectClass = "aspect-[4/5]",
+  aspectClass = "aspect-[16/10] sm:aspect-[4/3] lg:aspect-[4/5]",
 }: InteractiveStage3DProps) {
   const shouldReduceMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -48,8 +48,8 @@ export function InteractiveStage3D({
   const imgX = useTransform(sx, [0, 1], [6, -6]);
   const imgY = useTransform(sy, [0, 1], [6, -6]);
 
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (shouldReduceMotion || !stageRef.current) return;
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (shouldReduceMotion || e.pointerType !== "mouse" || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     px.set(Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)));
@@ -66,9 +66,11 @@ export function InteractiveStage3D({
     <div style={{ perspective: 1500 }} className="w-full">
       <motion.div
         ref={stageRef}
-        onMouseMove={handleMove}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={handleLeave}
+        onPointerMove={handleMove}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") setHovered(true);
+        }}
+        onPointerLeave={handleLeave}
         initial={shouldReduceMotion ? undefined : { opacity: 0, y: 12 }}
         whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
@@ -83,12 +85,12 @@ export function InteractiveStage3D({
         }
         whileHover={shouldReduceMotion ? undefined : { scale: 1.008 }}
         transition={{ duration: 0.5, ease: LUXURY_EASE }}
-        className={`relative ${aspectClass} w-full p-2 rounded-[2rem] bg-[#002050]/[0.06] ring-1 ring-[#002050]/10 precision-surface select-none`}
+        className={`relative ${aspectClass} w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-[2rem] bg-[#002050]/[0.06] ring-1 ring-[#002050]/10 precision-surface select-none`}
       >
         {/* Inner Machined Optical Frame */}
         <div
           style={shouldReduceMotion ? undefined : { transform: "translateZ(6px)" }}
-          className="relative w-full h-full rounded-[calc(2rem-0.5rem)] overflow-hidden bg-[#001738]"
+          className="relative w-full h-full rounded-[calc(1rem-0.375rem)] sm:rounded-[calc(2rem-0.5rem)] overflow-hidden bg-[#001738]"
         >
           <motion.div
             style={
